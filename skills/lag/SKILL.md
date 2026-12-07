@@ -59,8 +59,15 @@ Lag brukerens egen side med `analyse.py` og `mal.html`, som ligger i samme mappe
 4. **Vis resultatet.**
    - Gi de viktigste tallene i noen få linjer: periode, meldinger, tokens, linjer kode, subagenter, timer med Claude og lengste rekke.
    - Åpne siden med `open ~/Claude-aret-2026/Claude-aret-2026.html`.
-   - Si at hvert kort kan deles som bilde med «Del»-knappen.
+   - Si at hvert kort kan deles som bilde med «Del»-knappen, og at «Lag video» på siste kort lager en video i 9:16 av hele året.
    - Si at perioden starter med den eldste chatten på maskinen. Har brukeren brukt Claude Code på en annen maskin også, kan de få den med, se under.
+
+5. **Lenke, hvis du kan publisere artefakter.** Har du verktøy for å publisere en artefakt (som `publish_files` eller `publish_version`), gjør dette uten å spørre:
+   - Publiser `~/Claude-aret-2026/Claude-aret-2026.html` som en privat artefakt med tittelen «Claude-året 2026».
+   - Gi den nedlasting (`downloads`) hvis verktøyene har det, så knappene for bilde og video virker der.
+   - Gi brukeren lenken, og si at den er privat til de selv deler den eller gjør den offentlig på claude.ai.
+
+   Har du ikke slike verktøy, hopp over dette. Siden og videoen kan deles som fil.
 
 ## Flere maskiner
 

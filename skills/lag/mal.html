@@ -321,6 +321,18 @@ em,.serif{font-family:var(--f-serif);font-style:italic;font-weight:400;letter-sp
 .vl-intro{margin-top:calc(var(--u)*6)}
 .vl-end{margin-top:calc(var(--u)*5);display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*3);font:500 calc(var(--u)*2.3)/1.2 var(--f-mono);letter-spacing:.04em;color:rgba(255,244,230,.85)}
 a.try{text-decoration:none}
+.endbtns .vidbtn{grid-column:1 / -1}
+.endbtns .try{gap:calc(var(--u)*2)}
+.try svg{flex:none;width:1.1em;height:1.1em}
+.vidbtn::before{content:"";width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);border-radius:50%;background:#FF2E54}
+.recbar{position:absolute;z-index:15;left:50%;bottom:calc(var(--u)*5);transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*2.4);padding:calc(var(--u)*1.6) calc(var(--u)*1.6) calc(var(--u)*1.6) calc(var(--u)*3.4);border-radius:99px;background:rgba(6,2,13,.82);color:var(--cream);font:500 calc(var(--u)*2.8)/1 var(--f-mono);letter-spacing:.04em;white-space:nowrap}
+.recbar[hidden]{display:none}
+.recbar i{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;background:#FF2E54;animation:recP 1s ease-in-out infinite alternate}
+@keyframes recP{to{opacity:.35}}
+.recbar button{border:1px solid rgba(255,244,230,.5);background:transparent;color:inherit;font:inherit;border-radius:99px;padding:calc(var(--u)*1.2) calc(var(--u)*2.6);cursor:pointer}
+.recording .sharebtn,.recording .side{visibility:hidden}
+.shot video{max-width:100%;max-height:calc(var(--u)*120);height:auto;border-radius:calc(var(--u)*2.4);background:#000}
+.shot video[hidden],.shot img[hidden]{display:none}
 
 /* ---------- redusert bevegelse ---------- */
 @media (prefers-reduced-motion:reduce){
@@ -549,7 +561,8 @@ a.try{text-decoration:none}
         <p class="outro a-up" style="--d:1s">Godt jobbet, <em>begge to.</em></p>
         <div class="grow"></div>
         <div class="endbtns">
-          <button class="again a-up" style="--d:1.3s" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Se igjen</button>
+          <button class="again a-up vidbtn" style="--d:1.2s" id="videoBtn" type="button">Lag video</button>
+          <button class="try a-up" style="--d:1.3s" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Se igjen</button>
           <a class="try a-up" style="--d:1.45s" id="tryBtn" href="https://vibelabs.no/plugins/year-in-review-26" target="_blank" rel="noopener">Lag din egen</a>
         </div>
         <div class="vl-end a-up" style="--d:1.6s"><svg class="vl-logo" viewBox="0 0 6007 718" role="img" aria-label="Vibelabs"><use href="#vl-logo"/></svg><span>vibelabs.no/plugins/year-in-review-26</span></div>
@@ -558,11 +571,13 @@ a.try{text-decoration:none}
 
   </div>
 
+  <div class="recbar" id="recBar" role="status" hidden><i aria-hidden="true"></i><span id="recTxt">Lager video</span><button type="button" id="recStop">Avbryt</button></div>
+
   <div class="sheet" id="shotSheet" role="dialog" aria-modal="true" aria-labelledby="shotTitle" hidden>
     <div class="sheet-in">
       <div class="kicker">Del</div>
       <h3 id="shotTitle">Bildet ditt, i 9:16.</h3>
-      <div class="shot"><img id="shotImg" alt="Delingsbilde av kortet"></div>
+      <div class="shot"><img id="shotImg" alt="Delingsbilde av kortet"><video id="shotVid" hidden muted loop playsinline controls aria-label="Video av Claude-året"></video></div>
       <p id="shotHint">Trykk og hold på bildet for å lagre det, eller last det ned.</p>
       <div class="sheet-btns">
         <a class="again" id="shotDl" download="claude-aret-2026.png" href="#">Last ned</a>
@@ -1747,7 +1762,8 @@ function go(i, ox, oy){
   $('#live').textContent = 'Kort ' + (i + 1) + ' av ' + N + ': ' + c.getAttribute('aria-label');
   try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
 }
-function sheetOpen(){ return !$('#shotSheet').hidden; }
+var REC = null;
+function sheetOpen(){ return !$('#shotSheet').hidden || !!REC; }
 function next(ox, oy){
   if (sheetOpen()) return;
   var c = cards[cur];
@@ -1775,6 +1791,7 @@ stage.addEventListener('contextmenu', function(e){ if (e.pointerType !== 'mouse'
 window.addEventListener('keydown', function(e){
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   var k = e.key, tgt = e.target && e.target.closest ? e.target : null;
+  if (REC){ if (k === 'Escape'){ e.preventDefault(); REC.stopp = true; } return; }
   if (sheetOpen()){ if (k === 'Escape'){ e.preventDefault(); closeSheets(); } return; }
   if (tgt && tgt.closest('input')) return;
   if (tgt && tgt.closest('button, textarea, a') && (k === ' ' || k === 'Enter')) return;
@@ -1784,7 +1801,7 @@ window.addEventListener('keydown', function(e){
   else if (k === 'End'){ e.preventDefault(); go(N - 1, 50, 50); }
 });
 function btnPos(b){ var r = stage.getBoundingClientRect(), q = b.getBoundingClientRect(); return [((q.left + q.width / 2) - r.left) / r.width * 100, ((q.top + q.height / 2) - r.top) / r.height * 100]; }
-segs.forEach(function(s){ s.addEventListener('click', function(e){ var p = btnPos(s); go(+s.dataset.i, p[0], p[1]); if (e.detail) s.blur(); }); });
+segs.forEach(function(s){ s.addEventListener('click', function(e){ if (REC) return; var p = btnPos(s); go(+s.dataset.i, p[0], p[1]); if (e.detail) s.blur(); }); });
 
 /* ---- ark ---- */
 var lastFocus = null;
@@ -1793,12 +1810,16 @@ function closeSheets(){ $('#shotSheet').hidden = true; (lastFocus && lastFocus.f
 $('#shotClose').addEventListener('click', closeSheets);
 $$('.sheet').forEach(function(s){ s.addEventListener('click', function(e){ if (e.target === s) closeSheets(); }); });
 // I en artefakt lagres filer via artefaktens egen nedlasting. Finnes den ikke, kopierer knappene i stedet.
-var DL = null, shotBlob = null, shotName = 'claude-aret-2026.png';
+var DL = null, shotBlob = null, shotFile = null, shotName = 'claude-aret-2026.png';
+var MOBIL = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
+function erVideo(){ return /\.(mp4|webm)$/.test(shotName); }
 var TXT_HINT = $('#shotHint').textContent;
 function knapper(){
-  var kopier = EMBED && !DL;
-  $('#shotDl').textContent = kopier ? 'Kopier bildet' : 'Last ned';
-  $('#shotHint').textContent = kopier ? 'Høyreklikk eller trykk og hold på bildet for å lagre det.' : TXT_HINT;
+  var vid = erVideo(), uten = EMBED && !DL;
+  $('#shotDl').textContent = uten && !vid ? 'Kopier bildet' : 'Last ned';
+  $('#shotHint').textContent = vid
+    ? (uten ? 'Høyreklikk på videoen og velg «Lagre video som».' : 'Videoen er klar. Last den ned og del den der du vil.')
+    : (uten ? 'Høyreklikk eller trykk og hold på bildet for å lagre det.' : TXT_HINT);
 }
 if (EMBED){
   knapper();
@@ -1826,10 +1847,19 @@ function kopierBilde(){
   } catch (err) { nei(); }
 }
 $('#shotDl').addEventListener('click', function(e){
-  if (!EMBED) return;
+  var vid = erVideo();
+  if (!EMBED){
+    // På mobil gir delemenyen «Lagre video» og «Lagre bilde» rett i bildene.
+    if (MOBIL && shotFile && navigator.canShare && navigator.canShare({files: [shotFile]})){
+      e.preventDefault();
+      navigator.share({files: [shotFile], title: 'Claude-året 2026'}).catch(function(){});
+    }
+    return;
+  }
   e.preventDefault();
-  if (DL && shotBlob) lagre(shotName, shotBlob, function(){ $('#shotHint').textContent = 'Bildet er lagret.'; }, function(){ DL = null; knapper(); kopierBilde(); });
-  else kopierBilde();
+  if (DL && shotBlob) lagre(shotName, shotBlob, function(){ $('#shotHint').textContent = vid ? 'Videoen er lagret.' : 'Bildet er lagret.'; }, function(){ DL = null; knapper(); if (!vid) kopierBilde(); });
+  else if (!vid) kopierBilde();
+  else knapper();
 });
 $('#again').addEventListener('click', function(e){ var p = btnPos(this); go(0, p[0], p[1]); if (e.detail) this.blur(); stage.focus({preventScroll: true}); });
 $('#btnPrev').addEventListener('click', function(e){ prev(0, 50); if (e.detail) this.blur(); });
@@ -1889,12 +1919,22 @@ var VL_IMG = new Image();
   var vb = sym.getAttribute('viewBox').split(' ');
   VL_IMG.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + vb[2] + '" height="' + vb[3] + '" viewBox="' + vb.join(' ') + '">' + sym.innerHTML + '</svg>');
 })();
-function makeShot(){
-  var c = cards[cur], key = c.dataset.bg, sh = (SHARE[key] || SHARE.intro)();
-  var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  var g = cv.getContext('2d'), sb = (c.dataset.sb || '#3A1070,#06020D').split(','), ink = c.dataset.tone === 'ink';
+function shotFor(i){ var c = cards[i]; return (SHARE[c.dataset.bg] || SHARE.intro)(); }
+function glSnap(c){ return window.__yirSnap && c.dataset.gl && !document.documentElement.classList.contains('no3d') ? window.__yirSnap() : null; }
+function ease3(p){ return 1 - Math.pow(1 - p, 3); }
+// Teller opp det første tallet i teksten, til videoen.
+function tellOpp(str, p, key){
+  if (p >= 1 || key === 'intro' || key === 'dogn' || key === 'sky') return str;
+  var m = String(str).match(/\d[\d   ]*(?:,\d+)?/); if (!m) return str;
+  var tok = m[0].replace(/[\s  ]+$/, ''), dec = (tok.split(',')[1] || '').length;
+  var v = parseFloat(tok.replace(/[\s  ]/g, '').replace(',', '.'));
+  return isFinite(v) ? str.replace(tok, fmt(v * p, dec)) : str;
+}
+// Tegner kortet i 1080 × 1920. a: sekunder siden kortet startet (video), eller null (stillbilde).
+function drawShot(g, c, sh, gl, a){
+  var W = 1080, H = 1920, key = c.dataset.bg, sb = (c.dataset.sb || '#3A1070,#06020D').split(','), ink = c.dataset.tone === 'ink';
+  var inn = function(d, len){ return a == null ? 1 : ease3(clamp((a - d) / (len || .6), 0, 1)); };
   var grad = g.createLinearGradient(0, 0, W * .3, H); grad.addColorStop(0, sb[0]); grad.addColorStop(1, sb[1]); g.fillStyle = grad; g.fillRect(0, 0, W, H);
-  var gl = window.__yirSnap && c.dataset.gl && !document.documentElement.classList.contains('no3d') ? window.__yirSnap() : null;
   if (gl && gl.width){
     // sh.crop: hvilken del av kortet (fra–til, andel av høyden) som skal med i bildet.
     var sw = gl.width, shh = gl.height, scale = W / sw, cr = sh.crop || [0, 1];
@@ -1907,21 +1947,24 @@ function makeShot(){
   else if (sh.draw) sh.draw(g, W);
   else {
     var cols = ['#FF2E7E', '#FF7A1F', '#FFD23F', '#6C2BFF', '#2EE6F0'];
-    for (var i = 0; i < 5; i++){ g.beginPath(); g.fillStyle = cols[i]; g.globalAlpha = ink ? .9 : .85; g.arc(180 + i * 180, 520 + Math.sin(i * 1.7) * 140, 70 + (i % 3) * 40, 0, Math.PI * 2); g.fill(); }
+    for (var i = 0; i < 5; i++){ g.beginPath(); g.fillStyle = cols[i]; g.globalAlpha = (ink ? .9 : .85) * inn(.1 + i * .08, .5); g.arc(180 + i * 180, 520 + Math.sin(i * 1.7) * 140, (70 + (i % 3) * 40) * (.6 + .4 * inn(.1 + i * .08, .5)), 0, Math.PI * 2); g.fill(); }
     g.globalAlpha = 1;
   }
-  var fg = ink ? '#170B2E' : '#FFF4E6', acc = ink ? '#E0146A' : '#FFD23F', X = 90, MW = W - 180;
+  var fg = ink ? '#170B2E' : '#FFF4E6', acc = ink ? '#E0146A' : '#FFD23F', X = 90, MW = W - 180, k;
   g.fillStyle = fg; g.textBaseline = 'alphabetic';
   g.font = '500 30px "DM Mono", ui-monospace, monospace';
+  g.globalAlpha = inn(0, .4);
   g.fillText(('Claude-året 2026 · ' + (c.getAttribute('aria-label') || '')).toUpperCase(), X, 140);
   var y = 1240;
   var bigSize = sh.small ? 150 : 230;
   g.font = '800 ' + bigSize + 'px "Bricolage Grotesque", system-ui, sans-serif';
   while (g.measureText(sh.big).width > MW && bigSize > 90){ bigSize -= 10; g.font = '800 ' + bigSize + 'px "Bricolage Grotesque", system-ui, sans-serif'; }
-  g.fillStyle = acc; g.fillText(sh.big, X, y); y += 90;
+  k = inn(.15, .5); g.globalAlpha = k;
+  g.fillStyle = acc; g.fillText(a == null ? sh.big : tellOpp(sh.big, ease3(clamp((a - .15) / 1.3, 0, 1)), key), X, y + (1 - k) * 50); y += 90;
+  k = inn(.45, .5); g.globalAlpha = k;
   g.fillStyle = fg; g.font = '700 64px "Bricolage Grotesque", system-ui, sans-serif';
-  y = wrap(g, sh.l, X, y, MW, 72, 3) + 30;
-  if (sh.s){ g.font = '500 44px "Bricolage Grotesque", system-ui, sans-serif'; g.globalAlpha = .85; y = wrap(g, sh.s, X, y, MW, 56, 3); g.globalAlpha = 1; }
+  y = wrap(g, sh.l, X, y + (1 - k) * 40, MW, 72, 3) - (1 - k) * 40 + 30;
+  if (sh.s){ k = inn(.7, .5); g.font = '500 44px "Bricolage Grotesque", system-ui, sans-serif'; g.globalAlpha = .85 * k; y = wrap(g, sh.s, X, y + (1 - k) * 30, MW, 56, 3); }
   g.font = '500 30px "DM Mono", ui-monospace, monospace'; g.globalAlpha = .8;
   g.fillText((navn ? navn + ' · ' : '') + periodeTxt, X, H - 110);
   g.globalAlpha = 1;
@@ -1929,19 +1972,97 @@ function makeShot(){
     var lw = 280, lh = lw * VL_IMG.naturalHeight / VL_IMG.naturalWidth;
     g.drawImage(VL_IMG, W - X - lw, H - 110 - lh + 2, lw, lh);
   }
+}
+function makeShot(){
+  var cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+  drawShot(cv.getContext('2d'), cards[cur], shotFor(cur), glSnap(cards[cur]), null);
   return cv;
 }
+function visArk(blob, name){
+  shotBlob = blob; shotName = name; shotFile = null;
+  try { shotFile = new File([blob], name, {type: blob.type}); } catch (err) {}
+  var url = URL.createObjectURL(blob), vid = erVideo(), v = $('#shotVid'), im = $('#shotImg');
+  im.hidden = vid; v.hidden = !vid;
+  if (vid){ v.src = url; var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); im.removeAttribute('src'); }
+  else { im.src = url; v.pause(); v.removeAttribute('src'); }
+  $('#shotTitle').textContent = vid ? 'Videoen din, i 9:16.' : 'Bildet ditt, i 9:16.';
+  $('#shotDl').href = url; $('#shotDl').setAttribute('download', name);
+  knapper();
+  openSheet('#shotSheet', '#shotDl');
+}
+
+/* ---- video ---- */
+var VTYPE = (function(){
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
+  var ts = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  for (var i = 0; i < ts.length; i++){ try { if (MediaRecorder.isTypeSupported(ts[i])) return ts[i]; } catch (e) {} }
+  return null;
+})();
+if (!VTYPE) $('#videoBtn').remove();
+function lagVideo(){
+  if (REC || !VTYPE) return;
+  var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var g = cv.getContext('2d'), forrige = document.createElement('canvas'); forrige.width = W; forrige.height = H;
+  var stream, rec, biter = [];
+  try { stream = cv.captureStream(30); rec = new MediaRecorder(stream, {mimeType: VTYPE, videoBitsPerSecond: 6000000}); }
+  catch (err) { return; }
+  var tider = cards.map(function(c, i){ return i === 0 ? 3 : i === N - 1 ? 4.5 : 2.4; });
+  var total = tider.reduce(function(s, t){ return s + t; }, 0);
+  var i = 0, sh = shotFor(0), t0 = null, start = null, sist = -1;
+  REC = {stopp: false};
+  stage.classList.add('recording'); $('#recBar').hidden = false; $('#recTxt').textContent = 'Lager video';
+  closeSheets();
+  go(0, 50, 50);
+  rec.ondataavailable = function(e){ if (e.data && e.data.size) biter.push(e.data); };
+  rec.onstop = function(){
+    stream.getTracks().forEach(function(t){ t.stop(); });
+    var avbrutt = REC && REC.stopp;
+    REC = null; stage.classList.remove('recording'); $('#recBar').hidden = true;
+    if (avbrutt || !biter.length) return;
+    var type = VTYPE.split(';')[0];
+    visArk(new Blob(biter, {type: type}), 'claude-aret-2026.' + (type === 'video/mp4' ? 'mp4' : 'webm'));
+  };
+  var bilde = function(now){
+    if (!REC) return;
+    if (REC.stopp){ rec.stop(); go(N - 1, 50, 50); return; }
+    if (t0 === null){ t0 = start = now; rec.start(1000); }
+    var a = (now - t0) / 1000;
+    if (a >= tider[i]){
+      if (i === N - 1){ rec.stop(); return; }
+      forrige.getContext('2d').drawImage(cv, 0, 0);
+      i++; go(i, 50, 50); sh = shotFor(i); t0 = now; a = 0;
+    }
+    var c = cards[i];
+    drawShot(g, c, sh, glSnap(c), a);
+    if (i > 0 && a < .35){ g.globalAlpha = 1 - ease3(a / .35); g.drawImage(forrige, 0, 0); g.globalAlpha = 1; }
+    // Fremdriften øverst, som i en historie.
+    var gap = 8, bw = (W - 120 - gap * (N - 1)) / N;
+    for (var j = 0; j < N; j++){
+      var f = j < i ? 1 : j > i ? 0 : clamp(a / tider[i], 0, 1);
+      g.fillStyle = 'rgba(255,244,230,.28)'; g.fillRect(60 + j * (bw + gap), 52, bw, 6);
+      if (f){ g.fillStyle = '#FFF4E6'; g.fillRect(60 + j * (bw + gap), 52, bw * f, 6); }
+    }
+    var igjen = Math.max(0, Math.ceil(total - (now - start) / 1000));
+    if (igjen !== sist){ sist = igjen; $('#recTxt').textContent = 'Lager video · ' + igjen + ' s'; }
+    requestAnimationFrame(bilde);
+  };
+  var klar = function(){ requestAnimationFrame(bilde); };
+  if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 100px "Bricolage Grotesque"'), document.fonts.load('500 30px "DM Mono"')]).then(klar, klar); else klar();
+}
+if ($('#videoBtn')) $('#videoBtn').addEventListener('click', function(e){ if (e.detail) this.blur(); lagVideo(); });
+$('#recStop').addEventListener('click', function(){ if (REC) REC.stopp = true; });
+
 $('#shareBtn').addEventListener('click', function(e){
   if (e.detail) this.blur();
+  if (REC) return;
   var go2 = function(){
     var cv = makeShot(), key = cards[cur].dataset.bg, name = 'claude-aret-2026-' + key + '.png';
     cv.toBlob(function(blob){
       var file = null;
       try { file = new File([blob], name, {type: 'image/png'}); } catch (err) {}
-      var showSheet = function(){ shotBlob = blob; shotName = name; if (EMBED) knapper(); var url = URL.createObjectURL(blob); $('#shotImg').src = url; $('#shotDl').href = url; $('#shotDl').setAttribute('download', name); openSheet('#shotSheet', '#shotDl'); };
-      if (!EMBED && file && navigator.canShare && navigator.canShare({files: [file]}) && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)){
-        navigator.share({files: [file], title: 'Claude-året 2026'}).catch(function(err){ if (err && err.name !== 'AbortError') showSheet(); });
-      } else showSheet();
+      if (!EMBED && file && MOBIL && navigator.canShare && navigator.canShare({files: [file]})){
+        navigator.share({files: [file], title: 'Claude-året 2026'}).catch(function(err){ if (err && err.name !== 'AbortError') visArk(blob, name); });
+      } else visArk(blob, name);
     }, 'image/png');
   };
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 100px "Bricolage Grotesque"'), document.fonts.load('500 30px "DM Mono"')]).then(go2, go2); else go2();
