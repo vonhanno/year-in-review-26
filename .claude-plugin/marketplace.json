@@ -1,0 +1,15 @@
+{
+  "name": "vibelabs",
+  "description": "Plugins fra Vibelabs.",
+  "owner": {
+    "name": "Vibelabs",
+    "url": "https://vibelabs.no"
+  },
+  "plugins": [
+    {
+      "name": "year-in-review-26",
+      "source": "./",
+      "description": "Claude-året 2026: din egen oppsummering av året med Claude, laget lokalt på maskinen din."
+    }
+  ]
+}

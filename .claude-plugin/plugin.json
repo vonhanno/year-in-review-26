@@ -1,0 +1,17 @@
+{
+  "name": "year-in-review-26",
+  "version": "1.0.0",
+  "description": "Claude-året 2026: en oppsummering av hvordan du har brukt Claude i år, som én HTML-side du kan bla i og dele bilder fra. Tallene regnes ut lokalt fra chattene på maskinen din. Ingenting lastes opp.",
+  "author": {
+    "name": "Vibelabs",
+    "url": "https://vibelabs.no"
+  },
+  "homepage": "https://vibelabs.no/plugins/year-in-review-26",
+  "keywords": [
+    "year in review",
+    "årsoppsummering",
+    "statistikk"
+  ],
+  "repository": "https://github.com/vonhanno/year-in-review-26",
+  "license": "MIT"
+}

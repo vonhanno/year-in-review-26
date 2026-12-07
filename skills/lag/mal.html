@@ -1,0 +1,1956 @@
+<!doctype html>
+<html lang="nb" class="gl-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Claude-året 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#170B2E; --cream:#FFF4E6; --pink:#FF2E7E; --orange:#FF7A1F; --sun:#FFD23F;
+  --violet:#6C2BFF; --ultra:#2A1BFF; --cyan:#2EE6F0; --lilac:#CDBBFF; --coral:#FF4D3D;
+  --f-display:'Bricolage Grotesque','Avenir Next','Helvetica Neue',system-ui,sans-serif;
+  --f-serif:'Instrument Serif','Iowan Old Style','Times New Roman',serif;
+  --f-mono:'DM Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0B0618;color:var(--cream);font-family:var(--f-display);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit}
+p,h1,h2,h3,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+
+/* ---------- ramme ---------- */
+.shell{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.stage{position:relative;flex:none;width:100%;height:100%;overflow:hidden;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;background:#0B0618;--u:min(1cqw,.5cqh)}
+@supports not (width:1cqw){.stage{--u:min(1vw,.5vh)}}
+.side,.keyhint,.ambient{display:none}
+@media (min-width:720px) and (min-height:520px){
+  .stage{height:calc(100vh - 84px);height:min(calc(100dvh - 84px),1000px);width:auto;aspect-ratio:9/17;max-width:calc(100vw - 200px);border-radius:30px;box-shadow:0 50px 140px -30px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.09)}
+  .side{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;font-size:22px;margin:0 30px;transition:transform .2s var(--ease),background .2s,opacity .2s;position:relative;z-index:2}
+  .side:hover{transform:scale(1.08);background:rgba(255,255,255,.15)}
+  .side:disabled{opacity:.2;cursor:default;transform:none}
+  .keyhint{display:block;position:fixed;bottom:14px;left:0;right:0;text-align:center;font:500 11px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.42);pointer-events:none}
+  .ambient{display:block;position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .ambient i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;filter:blur(100px);opacity:.5;transition:background-color 1.1s ease}
+  .ambient i:nth-child(1){left:-25vmax;top:-30vmax;background-color:var(--amb1,#3B0D6B)}
+  .ambient i:nth-child(2){right:-28vmax;bottom:-34vmax;background-color:var(--amb2,#FF2E7E)}
+}
+
+/* ---------- bakgrunner (sirkel-avsløring) ---------- */
+.bgs{position:absolute;inset:0;z-index:1}
+.bg{position:absolute;inset:0;visibility:hidden;clip-path:circle(0% at var(--x,50%) var(--y,50%))}
+.bg.show{visibility:visible;clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path .8s cubic-bezier(.7,0,.2,1)}
+.bg-intro{background:radial-gradient(120% 75% at 50% 32%,#4A0F7E 0%,#1B0736 52%,#08020F 100%)}
+.bg-tokens{background:radial-gradient(90% 55% at 50% 30%,#2A1470 0%,#110838 55%,#05030F 100%)}
+.bg-duell{background:linear-gradient(165deg,#2A1BFF 0%,#6A16D9 52%,#C0128F 100%)}
+.bg-kode{background:#FFD23F}
+.bg-agenter{background:linear-gradient(rgba(255,244,230,.05) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,244,230,.05) 1px,transparent 1px) 0 0/22px 22px,radial-gradient(70% 45% at 50% 34%,rgba(255,122,31,.35) 0%,transparent 70%),#0E0820}
+.bg-modeller{background:linear-gradient(170deg,#4B1FE0 0%,#2A0E7A 60%,#14062B 100%)}
+.bg-dogn{background:linear-gradient(180deg,#05021A 0%,#160A3D 45%,#4A1466 78%,#C2315E 94%,#FF7A4D 100%)}
+.bg-stilling{background:linear-gradient(180deg,#FF8A2A 0%,#FF6A1A 100%)}
+.bg-dager{background:radial-gradient(110% 70% at 50% 70%,#24165A 0%,#0C0824 60%,#05030F 100%)}
+.bg-prosj{background:linear-gradient(170deg,#FF4A93 0%,#D90F5A 100%)}
+.bg-sky{background:radial-gradient(90% 60% at 50% 42%,#1E0F4A 0%,#0A0520 70%)}
+.bg-romaner{background:radial-gradient(120% 80% at 50% 42%,#FFF9F0 0%,#FCE8CF 55%,#F2CDA4 100%)}
+.bg-hoflig{background:radial-gradient(110% 70% at 50% 46%,#4A1466 0%,#200A38 55%,#0C0418 100%)}
+.bg-nettet{background:radial-gradient(100% 62% at 50% 50%,#0D4A5E 0%,#062331 55%,#020A10 100%)}
+.bg-slutt{background:radial-gradient(120% 80% at 50% 20%,#3A1070 0%,#14062B 55%,#06020D 100%)}
+/* reserve når 3D ikke laster */
+.no3d .bg-intro::after,.no3d .bg-slutt::after{content:"";position:absolute;left:50%;top:40%;width:80cqw;height:80cqw;margin:-40cqw 0 0 -40cqw;border-radius:42% 58% 63% 37%/45% 38% 62% 55%;background:conic-gradient(from 40deg,#FF2E7E,#FF7A1F,#FFD23F,#6C2BFF,#2EE6F0,#FF2E7E);filter:blur(2px);opacity:.85;animation:blob 14s ease-in-out infinite alternate}
+.no3d .bg-slutt::after{top:18%;width:60cqw;height:60cqw;margin:-30cqw 0 0 -30cqw;opacity:.5}
+@keyframes blob{to{border-radius:60% 40% 35% 65%/58% 62% 38% 42%;transform:rotate(160deg) scale(1.08)}}
+
+/* ---------- WebGL ---------- */
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.gl-show #gl{opacity:1}
+
+/* ---------- fremdrift ---------- */
+.progress{position:absolute;z-index:6;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;gap:3px}
+.seg{flex:1;height:14px;padding:5px 0;border:0;background:none;cursor:pointer;display:block}
+.seg b{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.28);position:relative;overflow:hidden}
+.seg b::after{content:"";position:absolute;inset:0;background:#fff;border-radius:inherit;transform:scaleX(0);transform-origin:left}
+.seg.done b::after{transform:scaleX(1)}
+.seg.cur b::after{animation:seg .7s var(--ease) forwards}
+@keyframes seg{to{transform:scaleX(1)}}
+.stage.tone-ink .seg b{background:rgba(23,11,46,.2)}
+.stage.tone-ink .seg b::after{background:var(--ink)}
+.counter{position:absolute;z-index:6;left:16px;top:calc(env(safe-area-inset-top,0px) + 30px);font:500 10px/1 var(--f-mono);letter-spacing:.14em;opacity:.6;pointer-events:none}
+.stage.tone-ink .counter{color:var(--ink)}
+.sharebtn{position:absolute;z-index:7;right:12px;top:calc(env(safe-area-inset-top,0px) + 24px);display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:99px;border:1px solid rgba(255,244,230,.35);background:rgba(10,4,24,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--cream);font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:transform .2s var(--ease),background .2s}
+.sharebtn svg{width:14px;height:14px}
+.sharebtn:hover{transform:scale(1.05);background:rgba(10,4,24,.45)}
+.stage.tone-ink .sharebtn{color:var(--ink);border-color:rgba(23,11,46,.4);background:rgba(255,255,255,.3)}
+.sharebtn:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* ---------- kort ---------- */
+.cards{position:absolute;inset:0;z-index:3}
+.card{position:absolute;inset:0;visibility:hidden;color:var(--cream);overflow:hidden}
+.card.active{visibility:visible}
+.card.ink{color:var(--ink)}
+.safe{position:absolute;left:50%;top:calc(50% + var(--u)*4);width:calc(var(--u)*88);height:calc(var(--u)*182);transform:translate(-50%,-50%);display:flex;flex-direction:column}
+.grow{flex:1 1 auto;min-height:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.kicker{font:500 calc(var(--u)*2.9)/1.25 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;opacity:.88}
+.h2{font-weight:760;font-size:calc(var(--u)*9.2);line-height:.95;letter-spacing:-.035em;margin-top:calc(var(--u)*2.6);text-wrap:balance}
+.mega{font-weight:800;font-size:calc(var(--u)*28);line-height:.84;letter-spacing:-.015em;white-space:nowrap;font-variant-numeric:lining-nums}
+.mega.m7{font-size:calc(var(--u)*20)}
+.mega small{font-size:.42em;letter-spacing:0;font-weight:700}
+.mega-sub{font-size:calc(var(--u)*8);font-weight:700;letter-spacing:-.03em;margin-top:calc(var(--u)*1.5);line-height:1}
+.mega-sub em{font-size:1.15em;color:var(--sun)}
+.ink .mega-sub em{color:#E0146A}
+.lead{font-size:calc(var(--u)*4.7);line-height:1.2;font-weight:520;letter-spacing:-.01em;margin-top:calc(var(--u)*3);text-wrap:pretty}
+.lead b,.body b{font-weight:780}
+.body{font-size:calc(var(--u)*4);line-height:1.32;margin-top:calc(var(--u)*2.6);text-wrap:pretty}
+.fine{font:400 calc(var(--u)*2.75)/1.45 var(--f-mono);opacity:.78;margin-top:calc(var(--u)*2.4);text-wrap:pretty}
+em,.serif{font-family:var(--f-serif);font-style:italic;font-weight:400;letter-spacing:-.005em}
+.h2 em{color:var(--sun)}
+.ink .h2 em{color:#E0146A}
+.nw{white-space:nowrap}
+.gl-only{display:inline}
+.no3d .gl-only{display:none}
+.no3d-only{display:none}
+.no3d .no3d-only{display:block}
+
+/* inngangsanimasjoner, starter når kortet blir aktivt */
+.card.active .a-up{animation:aUp .9s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes aUp{from{opacity:0;transform:translateY(calc(var(--u)*5))}}
+.card.active .a-mask{animation:aMask 1.05s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes aMask{from{clip-path:inset(100% -10% -30% -10%);transform:translateY(calc(var(--u)*9))}to{clip-path:inset(-30% -10% -30% -10%);transform:none}}
+.card.active .a-pop{animation:aPop .85s var(--spring) both;animation-delay:var(--d,0s)}
+@keyframes aPop{from{opacity:0;transform:scale(.35) rotate(-10deg)}}
+.card.active .a-left{animation:aLeft .9s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes aLeft{from{opacity:0;transform:translateX(calc(var(--u)*-16)) skewX(12deg)}}
+.card.active .a-flip{animation:aFlip .9s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes aFlip{from{opacity:0;transform:perspective(600px) rotateX(-85deg)}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- intro ---------- */
+.intro-year{position:absolute;left:50%;top:calc(50% - var(--u)*62);transform:translateX(-50%);font-weight:800;font-stretch:75%;font-size:calc(var(--u)*46);line-height:.8;color:transparent;-webkit-text-stroke:calc(var(--u)*.32) rgba(255,244,230,.92);letter-spacing:0;white-space:nowrap;pointer-events:none}
+.card.active .intro-year{animation:yearIn 1.6s var(--ease) both}
+@keyframes yearIn{from{opacity:0;letter-spacing:.2em;filter:blur(10px)}}
+.intro-title{font-weight:780;font-size:calc(var(--u)*12.4);line-height:.9;letter-spacing:-.04em}
+.intro-title em{color:var(--sun);font-size:1.08em}
+.hint{margin-top:calc(var(--u)*5);display:flex;align-items:center;gap:calc(var(--u)*2.4);font:500 calc(var(--u)*2.8)/1.35 var(--f-mono);letter-spacing:.06em;color:rgba(255,244,230,.8)}
+.hint::before{content:"";flex:none;width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;border:1.5px solid currentColor;background:radial-gradient(circle,currentColor 0 22%,transparent 24%);animation:tapPulse 2.2s ease-in-out infinite}
+@keyframes tapPulse{50%{transform:scale(.82);opacity:.6}}
+.t-keys{display:none}
+@media (hover:hover) and (pointer:fine){.t-keys{display:inline}.t-touch{display:none}}
+
+.answer{display:flex;flex-direction:column}
+.dotfield{display:none;position:absolute;left:8%;right:8%;top:14%;height:40%;background-image:radial-gradient(circle,rgba(255,244,230,.85) 0 1.1px,transparent 1.6px);background-size:9px 9px;-webkit-mask:radial-gradient(circle at 50% 50%,#000 45%,transparent 70%);mask:radial-gradient(circle at 50% 50%,#000 45%,transparent 70%)}
+.no3d .dotfield{display:block}
+
+/* ---------- du mot Claude ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*3)}
+.duo div{border-top:3px solid var(--c);padding-top:calc(var(--u)*2)}
+.duo b{display:block;font-weight:800;font-size:calc(var(--u)*11);line-height:.95;letter-spacing:-.015em;white-space:nowrap}
+.duo span{display:block;font-size:calc(var(--u)*3.6);line-height:1.2;margin-top:calc(var(--u)*1.2);font-weight:550}
+.balls-fb{display:none;align-items:center;justify-content:center;gap:calc(var(--u)*6);margin:auto 0}
+.no3d .balls-fb{display:flex}
+.balls-fb i{display:block;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,var(--c) 30%,var(--c2) 100%)}
+
+/* ---------- kode ---------- */
+.codewin{margin-top:calc(var(--u)*5);height:calc(var(--u)*34);border-radius:calc(var(--u)*3);background:#170B2E;box-shadow:calc(var(--u)*1.2) calc(var(--u)*1.4) 0 rgba(23,11,46,.35);overflow:hidden;position:relative;padding:calc(var(--u)*7) calc(var(--u)*3) 0}
+.codewin::before{content:"";position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*2.6);width:calc(var(--u)*2);height:calc(var(--u)*2);border-radius:50%;background:#FF4D3D;box-shadow:calc(var(--u)*3) 0 0 #FFD23F,calc(var(--u)*6) 0 0 #2EE6F0}
+.code-scroll{display:flex;flex-direction:column;gap:calc(var(--u)*1.5)}
+.card.active .code-scroll{animation:codeUp 14s linear infinite}
+@keyframes codeUp{to{transform:translateY(-50%)}}
+.cl{display:flex;gap:calc(var(--u)*1.2);padding-left:calc(var(--ind)*var(--u)*3.2)}
+.cl i{display:block;height:calc(var(--u)*1.7);border-radius:99px;width:calc(var(--w)*var(--u));background:var(--c)}
+.langs{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);margin-top:calc(var(--u)*5)}
+.lg{display:grid;grid-template-columns:calc(var(--u)*23) 1fr calc(var(--u)*15);align-items:center;gap:calc(var(--u)*2);font-size:calc(var(--u)*3.4);font-weight:650}
+.lg i{display:block;height:calc(var(--u)*3);border-radius:99px;background:var(--ink);width:calc(var(--w)*100%);transform-origin:left}
+.lg em{font:500 calc(var(--u)*2.9)/1 var(--f-mono);font-style:normal;text-align:right}
+.card.active .lg i{animation:growX .9s var(--ease) both;animation-delay:calc(var(--i)*90ms + .9s)}
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*3);margin-top:auto}
+.stats2 div{border-top:2px solid rgba(23,11,46,.85);padding-top:calc(var(--u)*1.8)}
+.stats2 b{display:block;font-weight:800;font-size:calc(var(--u)*9);line-height:.95;letter-spacing:-.01em;white-space:nowrap}
+.stats2 span{display:block;font-size:calc(var(--u)*3.1);line-height:1.2;margin-top:calc(var(--u)*1)}
+
+/* ---------- modeller ---------- */
+.mods{display:flex;flex-direction:column;gap:calc(var(--u)*1.4)}
+.md{display:grid;grid-template-columns:calc(var(--u)*3.4) 1fr auto;align-items:center;gap:calc(var(--u)*2.2);font-size:calc(var(--u)*3.9);font-weight:600;padding-bottom:calc(var(--u)*1.3);border-bottom:1px solid rgba(255,244,230,.16)}
+.md i{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;background:var(--c)}
+.md b{font-weight:800;font-size:calc(var(--u)*5.4);line-height:1}
+.donut-fb{display:none;width:calc(var(--u)*56);height:calc(var(--u)*56);margin:auto;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 52%,#000 53%);mask:radial-gradient(circle,transparent 52%,#000 53%)}
+.no3d .donut-fb{display:block}
+
+/* ---------- døgn ---------- */
+.clock-wrap{position:relative;width:calc(var(--u)*86);height:calc(var(--u)*86);margin:calc(var(--u)*4) auto 0}
+#clock{width:100%;height:100%;display:block;overflow:visible}
+#clock text{font:500 4.2px var(--f-mono);fill:rgba(255,244,230,.75);letter-spacing:.3px}
+.card.active #clock .ring{animation:spin 120s linear infinite;transform-origin:center;transform-box:fill-box}
+.clock-leg{display:flex;justify-content:center;gap:calc(var(--u)*5);margin-top:calc(var(--u)*3);font:500 calc(var(--u)*2.8)/1 var(--f-mono);letter-spacing:.04em}
+.clock-leg span{display:flex;align-items:center;gap:calc(var(--u)*1.4)}
+.clock-leg i{width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:50%;background:linear-gradient(135deg,var(--sun),var(--pink))}
+.clock-leg i.c2{background:linear-gradient(135deg,var(--cyan),var(--violet))}
+.moon{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*16);width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;box-shadow:inset calc(var(--u)*-3) calc(var(--u)*-1) 0 0 #FFE7B8;opacity:.9}
+.stars{position:absolute;inset:0 0 55% 0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 34% 8%,#fff,transparent),radial-gradient(1.4px 1.4px at 58% 22%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 88% 34%,#fff,transparent),radial-gradient(1px 1px at 22% 40%,#fff,transparent),radial-gradient(1px 1px at 46% 36%,#fff,transparent),radial-gradient(1.3px 1.3px at 6% 52%,#fff,transparent);opacity:.7}
+.card.active .stars{animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.3}}
+
+/* ---------- stilling ---------- */
+.liquid{position:absolute;left:0;right:0;bottom:0;height:calc(100% * var(--base,.63) * var(--pct,1.05));background:linear-gradient(180deg,#FF3D8B 0%,#E01466 100%)}
+.card.active .liquid{animation:fill 2.6s cubic-bezier(.55,0,.15,1) .25s both}
+@keyframes fill{from{transform:translateY(100%)}}
+.liquid svg{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:calc(var(--u)*5)}
+.liquid svg path{fill:#FF3D8B}
+.card.active .liquid svg{animation:wave 5s linear infinite}
+@keyframes wave{to{transform:translateX(-50%)}}
+.bubbles i{position:absolute;bottom:-4%;width:calc(var(--u)*2);height:calc(var(--u)*2);border-radius:50%;border:1.5px solid rgba(255,244,230,.6)}
+.card.active .bubbles i{animation:bub 6s linear infinite;animation-delay:var(--d)}
+@keyframes bub{to{transform:translateY(calc(var(--u)*-130));opacity:0}}
+.line100{position:absolute;left:0;right:0;top:calc(100% - 100% * var(--base,.63));border-top:2px dashed rgba(23,11,46,.75)}
+.line100 span{position:absolute;right:calc(50% - var(--u)*44);top:calc(var(--u)*1);font:500 calc(var(--u)*2.6)/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+.lvl-tag{position:absolute;left:calc(50% - var(--u)*44);top:calc(100% - 100% * var(--base,.63) * var(--pct,1.05) + var(--u)*1.6);font:500 calc(var(--u)*2.6)/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--cream);padding:calc(var(--u)*1) calc(var(--u)*1.6);border-radius:99px}
+.c-stilling .mega{font-size:calc(var(--u)*26)}
+.c-stilling .fine{opacity:.9}
+
+/* ---------- dager ---------- */
+.land-labels{position:absolute;inset:0;pointer-events:none;display:none}
+.gl-on .land-labels{display:block}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font:500 calc(var(--u)*2.6)/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,244,230,.82);will-change:transform}
+.lbl.peak{color:var(--ink);background:var(--sun);padding:calc(var(--u)*1.2) calc(var(--u)*1.8);border-radius:99px;letter-spacing:.04em;text-transform:none;font-size:calc(var(--u)*2.9)}
+.lbl.peak::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:calc(var(--u)*5);background:var(--sun);transform:translateX(-50%)}
+.card.active .lbl.peak{animation:aPop .8s var(--spring) 2.4s both}
+.legend{display:flex;align-items:center;gap:calc(var(--u)*2);margin-top:calc(var(--u)*3);font:500 calc(var(--u)*2.6)/1 var(--f-mono);letter-spacing:.08em}
+.legend i{flex:none;width:calc(var(--u)*26);height:calc(var(--u)*1.6);border-radius:9px;background:linear-gradient(90deg,#221A4D,#3B39C9,#9B2FE0,#FF2E7E,#FF7A1F,#FFD23F)}
+.heat{display:none;margin-top:calc(var(--u)*10)}
+.no3d .heat{display:block}
+.heat svg{width:100%;height:auto;display:block}
+.streak{margin-top:auto;align-self:flex-start;display:flex;align-items:baseline;gap:calc(var(--u)*2.4);background:var(--cream);color:var(--ink);border-radius:calc(var(--u)*3);padding:calc(var(--u)*2.4) calc(var(--u)*3.4);box-shadow:calc(var(--u)*1) calc(var(--u)*1.2) 0 var(--pink);transform:rotate(-1.5deg)}
+.streak b{font-weight:800;font-size:calc(var(--u)*10);line-height:.9;letter-spacing:-.01em}
+.streak span{font-size:calc(var(--u)*3.5);font-weight:650;line-height:1.15}
+
+/* ---------- prosjekter ---------- */
+.ph{font:500 calc(var(--u)*2.7)/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;opacity:.9;display:flex;justify-content:space-between;margin-bottom:calc(var(--u)*1.6)}
+.plist{display:flex;flex-direction:column;gap:calc(var(--u)*1.7)}
+.pr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:calc(var(--u)*.9) calc(var(--u)*2.6);font-size:calc(var(--u)*3.7);font-weight:650}
+.pr em{font-family:var(--f-mono);font-style:normal;font-size:calc(var(--u)*3);font-weight:500;text-align:right;white-space:nowrap}
+.pr em.h{opacity:.8;min-width:calc(var(--u)*11)}
+.pr i{grid-column:1/-1;display:block;height:calc(var(--u)*1.8);border-radius:99px;background:linear-gradient(90deg,var(--sun),var(--cream));width:calc(var(--w)*100%);transform-origin:left}
+.pr.rest{opacity:.72}
+.pr.rest i{background:rgba(255,244,230,.45)}
+.card.active .pr i{animation:growX .9s var(--ease) both;animation-delay:calc(var(--i)*110ms + .9s)}
+
+/* ---------- ordsky ---------- */
+.wcloud{display:none;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:calc(var(--u)*1.4) calc(var(--u)*3);margin:auto 0}
+.no3d .wcloud{display:flex}
+.no3d .c-sky .grow{display:none}
+.wcloud .andre{font:italic 400 calc(var(--u)*5.2)/1 var(--f-serif);letter-spacing:0}
+.wcloud span{font-weight:760;letter-spacing:-.02em;line-height:1;color:var(--c)}
+.wcloud sup{font:500 .3em/1 var(--f-mono);letter-spacing:0;opacity:.75;margin-left:.2em;vertical-align:1.6em}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*3)}
+.stats3>div{border-top:3px solid var(--c);padding-top:calc(var(--u)*1.8)}
+.stats3 b{display:block;font-weight:800;font-size:calc(var(--u)*8.5);line-height:.95;letter-spacing:-.015em;white-space:nowrap}
+.stats3 .l{display:block;font-size:calc(var(--u)*3.1);line-height:1.2;margin-top:calc(var(--u)*1.2);font-weight:550}
+
+/* ---------- ordene, høflighet, nettet ---------- */
+.shelf{display:none;margin:auto 0;flex-direction:column;gap:calc(var(--u)*3)}
+.no3d .shelf{display:flex}
+.srow{display:grid;grid-template-columns:calc(var(--u)*13) 1fr;align-items:end;gap:calc(var(--u)*1.5)}
+.srow > span{font:500 calc(var(--u)*2.7)/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;padding-bottom:calc(var(--u)*1.6)}
+.books{display:flex;align-items:flex-end;gap:calc(var(--u)*.7);height:calc(var(--u)*21);border-bottom:calc(var(--u)*.8) solid var(--ink)}
+.books i{display:block;flex:none;width:calc(var(--w)*var(--u));height:calc(var(--h)*100%);border-radius:calc(var(--u)*.6) calc(var(--u)*.6) calc(var(--u)*.2) calc(var(--u)*.2);background:linear-gradient(180deg,transparent 13%,rgba(255,244,230,.6) 13% 16%,transparent 16% 80%,rgba(255,244,230,.6) 80% 83%,transparent 83%),var(--c);transform-origin:50% 100%}
+.books i.lys{background:linear-gradient(180deg,transparent 13%,rgba(23,11,46,.35) 13% 16%,transparent 16% 80%,rgba(23,11,46,.35) 80% 83%,transparent 83%),var(--c)}
+.card.active .books i{animation:bookUp .7s var(--spring) both;animation-delay:calc(var(--i)*55ms + .45s)}
+@keyframes bookUp{from{transform:scaleY(0) rotate(-8deg);opacity:0}}
+.c-romaner .fine{opacity:.85}
+.no3d .c-romaner .grow,.no3d .c-hoflig .grow,.no3d .c-nettet .grow{display:none}
+/* uten 3D: myntstabler og en vegg av små nettsider */
+.coins-fb{display:none;margin:auto 0;justify-content:center;align-items:flex-end;gap:calc(var(--u)*14)}
+.no3d .coins-fb{display:flex}
+.coins-fb > div{display:flex;flex-direction:column-reverse;align-items:center}
+.coins-fb i{display:block;width:calc(var(--u)*16);height:calc(var(--u)*2.6);border-radius:50%;background:var(--c);box-shadow:0 calc(var(--u)*.5) 0 var(--c2);margin-top:calc(var(--u)*-1.1)}
+.card.active .coins-fb i{animation:aUp .5s var(--ease) both;animation-delay:calc(var(--i)*45ms + .4s)}
+.coins-fb span{font:500 calc(var(--u)*2.7)/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;margin-top:calc(var(--u)*2.6)}
+.pages-fb{display:none;margin:auto 0;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.8);-webkit-mask:radial-gradient(closest-side,#000 50%,transparent);mask:radial-gradient(closest-side,#000 50%,transparent)}
+.no3d .pages-fb{display:flex}
+.pages-fb i{display:block;width:calc(var(--u)*5);height:calc(var(--u)*3.8);border-radius:calc(var(--u)*.4);background:linear-gradient(var(--c) 0 24%,#fff 24%)}
+.card.active .pages-fb i{animation:aPop .6s var(--spring) both;animation-delay:calc(var(--i)*6ms + .3s)}
+.c-hoflig .duo b{color:var(--c)}
+.c-nettet .stats3 b{color:var(--c)}
+
+/* ---------- slutt ---------- */
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2);margin-top:calc(var(--u)*4)}
+.sum > div{border-radius:calc(var(--u)*3);padding:calc(var(--u)*2.6) calc(var(--u)*2.8);background:rgba(255,244,230,.1);border:1px solid rgba(255,244,230,.18);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);min-height:calc(var(--u)*17);display:flex;flex-direction:column;justify-content:space-between}
+.sum > div.hero{grid-column:1/-1;background:linear-gradient(120deg,var(--pink),var(--orange) 60%,var(--sun));color:var(--ink);border:0;flex-direction:row;align-items:flex-end;justify-content:space-between}
+.sum b{font-weight:800;font-size:calc(var(--u)*7.4);line-height:.95;letter-spacing:-.01em;white-space:nowrap}
+.sum .hero b{font-size:calc(var(--u)*17);line-height:.85}
+.sum > div > span{font-size:calc(var(--u)*2.95);line-height:1.2;margin-top:calc(var(--u)*1);font-weight:550}
+.sum .hero > span{font-family:var(--f-serif);font-style:italic;font-weight:400;font-size:calc(var(--u)*6.4);text-align:right;line-height:1}
+.card.active .sum > div{animation:aFlip .75s var(--ease) both;animation-delay:calc(var(--i)*70ms + .25s)}
+.outro{margin-top:calc(var(--u)*6);font-weight:760;font-size:calc(var(--u)*9.4);line-height:.95;letter-spacing:-.03em}
+.outro em{color:var(--sun)}
+.again{margin-top:calc(var(--u)*3);align-self:stretch;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2);height:calc(var(--u)*12);border-radius:99px;border:0;background:var(--cream);color:var(--ink);font-weight:750;font-size:calc(var(--u)*4.4);letter-spacing:-.01em;cursor:pointer;transition:transform .2s var(--ease);text-decoration:none}
+.again:hover{transform:scale(1.03)}
+.endbtns{margin-top:calc(var(--u)*3);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}
+.endbtns .again{margin-top:0}
+.try{display:flex;align-items:center;justify-content:center;height:calc(var(--u)*12);border-radius:99px;border:2px solid var(--cream);background:transparent;color:var(--cream);font-weight:750;font-size:calc(var(--u)*4.4);cursor:pointer;transition:transform .2s var(--ease),background .2s;text-decoration:none}
+.try:hover{transform:scale(1.03);background:rgba(255,244,230,.1)}
+.try:focus-visible,.again:focus-visible,.seg:focus-visible,.side:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.again svg{width:1.1em;height:1.1em}
+.again.nudge{animation:nudge .5s var(--spring)}
+@keyframes nudge{40%{transform:scale(1.08)}}
+
+/* ---------- ark (prompt og delingsbilde) ---------- */
+.sheet{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,2,13,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet[hidden]{display:none}
+.sheet-in{width:100%;max-height:94%;display:flex;flex-direction:column;gap:calc(var(--u)*2.6);background:#1B0B36;color:var(--cream);border-radius:calc(var(--u)*5) calc(var(--u)*5) 0 0;padding:calc(var(--u)*6) calc((100cqw - var(--u)*88)/2) calc(var(--u)*6 + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px rgba(0,0,0,.5);animation:sheetUp .45s var(--ease) both}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.sheet-in h3{margin:0;font-weight:760;font-size:calc(var(--u)*7.4);line-height:1;letter-spacing:-.03em}
+.sheet-in p{margin:0;font-size:calc(var(--u)*3.6);line-height:1.35}
+.sheet-in textarea{flex:1 1 auto;min-height:calc(var(--u)*50);width:100%;resize:none;border:1px solid rgba(255,244,230,.25);border-radius:calc(var(--u)*2.4);background:rgba(255,244,230,.06);color:var(--cream);font:400 calc(var(--u)*2.9)/1.5 var(--f-mono);padding:calc(var(--u)*3);user-select:text;-webkit-user-select:text}
+.sheet-btns{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}
+.sheet-btns .again,.sheet-btns .try{margin-top:0}
+.sheet-btns.three{grid-template-columns:1fr 1fr 1fr}
+.copied{min-height:1.2em;font:500 calc(var(--u)*2.8)/1.2 var(--f-mono) !important;color:var(--sun)}
+.shot{flex:1 1 auto;min-height:0;display:flex;justify-content:center}
+.shot img{max-width:100%;max-height:calc(var(--u)*120);height:auto;border-radius:calc(var(--u)*2.4);box-shadow:0 20px 50px rgba(0,0,0,.5);user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+
+/* ---------- Vibelabs ---------- */
+.vl-logo{display:block;flex:none;height:calc(var(--u)*3.4);width:auto}
+.vl-intro{margin-top:calc(var(--u)*6)}
+.vl-end{margin-top:calc(var(--u)*5);display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*3);font:500 calc(var(--u)*2.3)/1.2 var(--f-mono);letter-spacing:.04em;color:rgba(255,244,230,.85)}
+a.try{text-decoration:none}
+
+/* ---------- redusert bevegelse ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vl-logo" viewBox="-16 -702 6007 718"><g transform="translate(0.00 -686.00) scale(18.7945) translate(-9.75 -11.75)"><path d="M14 16 30 30 14 44" fill="none" stroke="#F3EB4E" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41" cy="43" r="5" fill="#F3EB4E"/></g><path transform="translate(1021.30 0)" fill="#FFFFFF" d="M260.55 0.00L13.80 -687.09L206.44 -687.09L332.48 -298.78Q336.48 -287.16 342.11 -267.63Q347.73 -248.11 354.18 -227.64Q360.62 -207.17 365.27 -190.56L371.89 -190.56Q376.52 -205.62 382.46 -225.32Q388.41 -245.02 394.31 -264.59Q400.22 -284.16 404.22 -298.33L530.34 -687.09L714.80 -687.09L468.61 0.00ZM759.06 0.00L759.06 -687.09L938.52 -687.09L938.52 0.00ZM1043.34 0.00L1043.34 -687.09L1462.99 -687.09Q1516.37 -687.09 1559.59 -665.82Q1602.82 -644.55 1628.37 -606.55Q1653.92 -568.55 1653.92 -518.09Q1653.92 -473.11 1638.37 -441.11Q1622.82 -409.11 1597.05 -389.24Q1571.27 -369.38 1539.82 -359.45L1539.82 -355.45Q1576.73 -347.45 1606.46 -326.59Q1636.20 -305.72 1653.74 -270.95Q1671.27 -236.17 1671.27 -185.73Q1671.27 -126.62 1643.59 -85.17Q1615.92 -43.72 1569.77 -21.86Q1523.62 0.00 1466.26 0.00ZM1222.81 -137.62L1417.73 -137.62Q1448.95 -137.62 1468.66 -156.59Q1488.37 -175.56 1488.37 -214.88Q1488.37 -235.80 1479.81 -252.18Q1471.26 -268.56 1454.74 -277.62Q1438.21 -286.67 1414.09 -286.67L1222.81 -286.67ZM1222.81 -413.61L1401.27 -413.61Q1423.67 -413.61 1439.00 -422.70Q1454.34 -431.80 1462.67 -448.09Q1470.99 -464.38 1470.99 -486.28Q1470.99 -518.33 1452.11 -536.34Q1433.23 -554.34 1404.48 -554.34L1222.81 -554.34ZM1745.11 0.00L1745.11 -687.09L2312.72 -687.09L2312.72 -546.73L1924.56 -546.73L1924.56 -417.95L2263.28 -417.95L2263.28 -281.41L1924.56 -281.41L1924.56 -140.34L2319.25 -140.34L2319.25 0.00ZM2397.64 0.00L2397.64 -687.09L2577.11 -687.09L2577.11 -147.23L2926.00 -147.23L2926.00 0.00ZM2908.17 0.00L3166.46 -687.09L3381.01 -687.09L3639.78 0.00L3448.23 0.00L3407.35 -119.38L3133.03 -119.38L3092.17 0.00ZM3176.74 -253.28L3363.73 -253.28L3314.29 -397.98Q3310.29 -409.06 3305.06 -425.38Q3299.84 -441.70 3294.39 -460.47Q3288.93 -479.23 3283.47 -497.97Q3278.01 -516.70 3273.56 -531.16L3266.93 -531.16Q3262.01 -512.23 3254.60 -487.87Q3247.18 -463.50 3239.73 -439.69Q3232.28 -415.88 3226.18 -397.98ZM3676.85 0.00L3676.85 -687.09L4096.51 -687.09Q4149.88 -687.09 4193.11 -665.82Q4236.34 -644.55 4261.88 -606.55Q4287.43 -568.55 4287.43 -518.09Q4287.43 -473.11 4271.88 -441.11Q4256.34 -409.11 4230.56 -389.24Q4204.79 -369.38 4173.34 -359.45L4173.34 -355.45Q4210.24 -347.45 4239.98 -326.59Q4269.71 -305.72 4287.25 -270.95Q4304.79 -236.17 4304.79 -185.73Q4304.79 -126.62 4277.11 -85.17Q4249.43 -43.72 4203.28 -21.86Q4157.13 0.00 4099.77 0.00ZM3856.32 -137.62L4051.24 -137.62Q4082.46 -137.62 4102.17 -156.59Q4121.88 -175.56 4121.88 -214.88Q4121.88 -235.80 4113.33 -252.18Q4104.77 -268.56 4088.25 -277.62Q4071.73 -286.67 4047.60 -286.67L3856.32 -286.67ZM3856.32 -413.61L4034.79 -413.61Q4057.18 -413.61 4072.52 -422.70Q4087.85 -431.80 4096.18 -448.09Q4104.51 -464.38 4104.51 -486.28Q4104.51 -518.33 4085.63 -536.34Q4066.74 -554.34 4037.99 -554.34L3856.32 -554.34ZM4661.79 12.00Q4597.18 12.00 4540.02 0.59Q4482.86 -10.83 4439.33 -36.78Q4395.79 -62.73 4370.89 -105.50Q4345.98 -148.27 4345.98 -210.41Q4345.98 -214.23 4346.22 -218.88Q4346.45 -223.52 4346.98 -227.06L4520.37 -227.06Q4519.84 -223.98 4519.61 -219.57Q4519.37 -215.16 4519.37 -211.70Q4519.37 -180.33 4535.66 -160.91Q4551.95 -141.48 4582.24 -132.79Q4612.53 -124.09 4652.29 -124.09Q4673.87 -124.09 4692.86 -126.19Q4711.84 -128.28 4727.08 -133.06Q4742.31 -137.84 4753.50 -145.36Q4764.68 -152.88 4770.46 -163.43Q4776.23 -173.98 4776.23 -187.89Q4776.23 -211.45 4758.77 -226.11Q4741.31 -240.77 4711.63 -251.05Q4681.95 -261.33 4644.81 -269.92Q4607.67 -278.52 4567.98 -288.70Q4528.29 -298.89 4491.15 -314.12Q4454.01 -329.34 4424.33 -352.16Q4394.64 -374.98 4377.18 -409.57Q4359.73 -444.16 4359.73 -492.78Q4359.73 -547.31 4382.68 -586.57Q4405.62 -625.83 4446.38 -650.69Q4487.14 -675.55 4540.13 -687.32Q4593.12 -699.09 4653.20 -699.09Q4712.01 -699.09 4763.77 -687.05Q4815.53 -675.00 4855.25 -649.69Q4894.97 -624.38 4917.60 -585.52Q4940.23 -546.66 4940.76 -493.02L4940.76 -481.02L4769.39 -481.02L4769.39 -487.77Q4769.39 -510.78 4756.50 -528.61Q4743.62 -546.44 4718.65 -556.89Q4693.67 -567.34 4657.09 -567.34Q4620.25 -567.34 4594.50 -560.20Q4568.75 -553.06 4555.55 -539.83Q4542.36 -526.59 4542.36 -509.11Q4542.36 -487.38 4559.81 -473.09Q4577.26 -458.80 4606.95 -448.98Q4636.64 -439.16 4673.78 -430.78Q4710.92 -422.41 4750.61 -412.54Q4790.29 -402.67 4827.43 -388.22Q4864.58 -373.77 4894.26 -351.27Q4923.95 -328.77 4941.40 -295.77Q4958.86 -262.77 4958.86 -215.67Q4958.86 -134.33 4920.27 -84.06Q4881.68 -33.80 4814.55 -10.90Q4747.42 12.00 4661.79 12.00Z"/></symbol></svg>
+<div class="ambient" aria-hidden="true"><i></i><i></i></div>
+<div class="shell">
+<button class="side prev" id="btnPrev" aria-label="Forrige kort">&#8592;</button>
+<main class="stage" id="stage" tabindex="0" aria-roledescription="historie" aria-label="Claude-året 2026">
+  <div class="bgs" id="bgs" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="progress" id="progress"></div>
+  <div class="counter" id="counter" aria-hidden="true"></div>
+  <button class="sharebtn" id="shareBtn" type="button" aria-label="Del dette kortet som bilde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Del</button>
+  <div class="cards" id="cards">
+
+    <!-- intro -->
+    <section class="card c-intro" data-bg="intro" data-gl="intro" data-amb="#4A0F7E,#FF2E7E" data-sb="#4A0F7E,#08020F" aria-label="Start">
+      <div class="intro-year" aria-hidden="true">2026</div>
+      <div class="safe">
+        <div class="kicker a-up" id="introKicker">Claude-året 2026</div>
+        <div class="grow"></div>
+        <h1 class="intro-title a-mask" style="--d:.25s" id="introTitle">Dette var<br><em>året ditt</em><br>med Claude.</h1>
+        <p class="hint a-up" style="--d:.8s"><span class="t-touch">Trykk til høyre for neste, til venstre for forrige. Eller sveip.</span><span class="t-keys">→ eller mellomrom for neste · ← for forrige</span></p>
+        <div class="vl-intro a-up" style="--d:1s"><svg class="vl-logo" viewBox="0 0 6007 718" role="img" aria-label="Vibelabs"><use href="#vl-logo"/></svg></div>
+      </div>
+    </section>
+
+    <!-- tokens -->
+    <section class="card c-tokens" data-bg="tokens" data-gl="tokens" data-amb="#2A1470,#6C2BFF" data-sb="#2A1470,#05030F" aria-label="Tokens">
+      <div class="dotfield" aria-hidden="true"></div>
+      <div class="safe">
+        <div class="kicker a-up">Tokens</div>
+        <div class="grow"></div>
+        <div class="answer">
+          <div class="mega a-mask" style="--d:.1s"><span id="tokBig" data-dur="2200"></span></div>
+          <div class="mega-sub a-up" style="--d:.3s"><em id="tokUnit">milliarder</em> tokens.</div>
+          <p class="body a-up" style="--d:.5s">Claude skrev <b id="tokOut"></b> av dem. Resten var lesing: for hvert steg leser Claude hele samtalen på nytt.</p>
+          <p class="fine a-up" style="--d:.9s"><span class="gl-only" id="tokDot"></span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- du mot Claude -->
+    <section class="card c-duell" data-bg="duell" data-gl="duel" data-amb="#2A1BFF,#C0128F" data-sb="#2A1BFF,#C0128F" aria-label="Du mot Claude">
+      <div class="safe">
+        <div class="kicker a-up">Du mot Claude</div>
+        <h2 class="h2 a-mask" style="--d:.1s">For hver melding du skrev, svarte Claude <em><span id="ratio"></span> ganger.</em></h2>
+        <div class="grow"></div>
+        <div class="balls-fb" aria-hidden="true"><i id="fbA" style="--c:#FF7A1F;--c2:#FF2E7E"></i><i id="fbB" style="--c:#2EE6F0;--c2:#6C2BFF"></i></div>
+        <div class="duo">
+          <div class="a-up" style="--d:.5s;--c:var(--orange)"><b id="nDu" data-delay="500"></b><span>meldinger fra deg</span></div>
+          <div class="a-up" style="--d:.65s;--c:var(--cyan)"><b id="nCl" data-delay="650"></b><span>svar fra Claude</span></div>
+        </div>
+        <p class="fine a-up" style="--d:.9s">Med alle mellomstegene tok Claude <span id="nSteg"></span> steg.<span class="gl-only"> Hver kube er én melding: oransje er dine, turkise er Claudes.</span></p>
+      </div>
+    </section>
+
+    <!-- kode -->
+    <section class="card ink c-kode" data-bg="kode" data-tone="ink" data-amb="#FFD23F,#FF7A1F" data-sb="#FFD23F,#FFB800" aria-label="Kode">
+      <div class="safe">
+        <div class="kicker a-up">Kode</div>
+        <div class="mega m7 a-mask" style="--d:.1s;margin-top:calc(var(--u)*3)"><span id="kodeBig" data-dur="2200"></span></div>
+        <p class="lead a-up" style="--d:.3s">linjer kode skrevet eller endret av Claude.</p>
+        <div class="codewin a-pop" style="--d:.5s" aria-hidden="true"><div class="code-scroll" id="codeScroll"></div></div>
+        <ul class="langs" id="langs" aria-label="Linjer per språk"></ul>
+        <div class="grow"></div>
+        <div class="stats2">
+          <div class="a-up" style="--d:1.3s"><b id="gitC" data-delay="1300"></b><span>commits med Claude som medforfatter</span></div>
+          <div class="a-up" style="--d:1.4s"><b id="gitR" data-delay="1400"></b><span>repoer</span></div>
+        </div>
+        <p class="fine a-up" style="--d:1.6s" id="kodeFine"></p>
+      </div>
+    </section>
+
+    <!-- agenter -->
+    <section class="card c-agenter" data-bg="agenter" data-gl="orbit" data-amb="#3A1A10,#FF7A1F" data-sb="#2A1408,#0E0820" aria-label="Subagenter">
+      <div class="dotfield" aria-hidden="true"></div>
+      <div class="safe">
+        <div class="kicker a-up">Subagenter</div>
+        <div class="grow"></div>
+        <div class="answer">
+          <div class="mega a-mask" style="--d:.1s"><span id="agBig" data-dur="2200"></span></div>
+          <div class="mega-sub a-up" style="--d:.3s"><em>sub</em>agenter.</div>
+          <p class="body a-up" style="--d:.5s" id="agBody"></p>
+          <p class="fine a-up" style="--d:.9s">Subagenter er ekstra Claude-er som Claude starter selv for å dele opp jobben.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- modeller -->
+    <section class="card c-modeller" data-bg="modeller" data-gl="donut" data-amb="#4B1FE0,#2EE6F0" data-sb="#4B1FE0,#14062B" aria-label="Modellene">
+      <div class="safe">
+        <div class="kicker a-up">Modellene</div>
+        <h2 class="h2 a-mask" style="--d:.1s"><span id="topMod"></span> <em>svarte oftest.</em></h2>
+        <div class="grow"></div>
+        <div class="donut-fb" id="donutFb" aria-hidden="true"></div>
+        <ul class="mods" id="mods" aria-label="Andel svar per modell"></ul>
+        <p class="fine a-up" style="--d:1.4s" id="modFine"></p>
+      </div>
+    </section>
+
+    <!-- døgn -->
+    <section class="card c-dogn" data-bg="dogn" data-amb="#160A3D,#C2315E" data-sb="#160A3D,#C2315E" aria-label="Døgnet">
+      <div class="stars" aria-hidden="true"></div>
+      <div class="moon a-pop" style="--d:.3s" aria-hidden="true"></div>
+      <div class="safe">
+        <div class="kicker a-up">Døgnet</div>
+        <h2 class="h2 a-mask" style="--d:.1s" id="dognH"></h2>
+        <div class="clock-wrap"><svg id="clock" viewBox="-62 -62 124 124" aria-label="Meldinger og Claudes arbeid per klokketime"></svg></div>
+        <div class="clock-leg a-up" style="--d:.7s"><span><i></i>Du, meldinger</span><span><i class="c2"></i>Claude, timer i arbeid</span></div>
+        <div class="grow"></div>
+        <p class="lead a-up" style="--d:.9s" id="dognNatt"></p>
+      </div>
+    </section>
+
+    <!-- arbeidstid -->
+    <section class="card ink c-stilling" data-bg="stilling" data-tone="ink" data-amb="#FF7A1F,#FF2E7E" data-sb="#FF8A2A,#E01466" aria-label="Arbeidstid">
+      <div class="liquid" id="liquid">
+        <svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q12.5 0 25 6 T50 6 T75 6 T100 6 T125 6 T150 6 T175 6 T200 6 V10 H0Z"/></svg>
+        <div class="bubbles" aria-hidden="true"><i style="left:14%;--d:.2s"></i><i style="left:38%;--d:2.1s"></i><i style="left:61%;--d:1.2s"></i><i style="left:83%;--d:3.4s"></i></div>
+      </div>
+      <div class="line100" aria-hidden="true"><span id="lineTxt">Full stilling · 100&nbsp;%</span></div>
+      <div class="lvl-tag a-pop" style="--d:2.5s" aria-hidden="true">Claude · <span id="pctTag"></span>&nbsp;%</div>
+      <div class="safe">
+        <div class="kicker a-up">Arbeidstid</div>
+        <div class="mega a-mask" style="--d:.15s;margin-top:calc(var(--u)*3)"><span id="timerBig" data-dur="2600"></span><small>&nbsp;t</small></div>
+        <p class="lead a-up" style="--d:.35s">jobbet Claude for deg.</p>
+        <div class="grow"></div>
+        <p class="body a-up" style="--d:1.2s" id="stillBody"></p>
+        <p class="fine a-up" style="--d:1.35s" id="stillFine"></p>
+      </div>
+    </section>
+
+    <!-- dager -->
+    <section class="card c-dager" data-bg="dager" data-gl="land" data-amb="#24165A,#FF2E7E" data-sb="#24165A,#05030F" aria-label="Dagene">
+      <div class="land-labels" aria-hidden="true">
+        <div class="lbl peak" id="lblPeak"></div>
+        <div class="lbl" id="lblStart"></div>
+        <div class="lbl" id="lblEnd"></div>
+      </div>
+      <div class="safe">
+        <div class="kicker a-up" id="dagKicker"></div>
+        <h2 class="h2 a-mask" style="--d:.15s" id="dagH"></h2>
+        <p class="fine a-up" style="--d:.4s"><span class="gl-only">Første uke bakerst, siste uke nærmest. Mandag til venstre, søndag til høyre.</span><span class="no3d-only">Én rute per dag. Første uke til venstre. Mandag øverst.</span></p>
+        <div class="legend a-up" style="--d:.55s"><span>0</span><i></i><span id="legMax"></span></div>
+        <div class="heat" id="heat"></div>
+        <div class="streak a-pop" style="--d:2.8s"><b id="streakN"></b><span>dager på rad,<br>årets lengste rekke</span></div>
+      </div>
+    </section>
+
+    <!-- prosjekter -->
+    <section class="card c-prosj" data-bg="prosj" data-amb="#FF4A93,#FFD23F" data-sb="#FF4A93,#D90F5A" aria-label="Prosjektene">
+      <div class="safe">
+        <div class="kicker a-up">Prosjektene</div>
+        <div class="mega a-mask" style="--d:.1s;margin-top:calc(var(--u)*3)"><span id="prosjBig" data-dur="1600"></span></div>
+        <div class="mega-sub a-up" style="--d:.3s"><em>prosjekter</em> med Claude.</div>
+        <div class="grow"></div>
+        <div class="ph a-up" style="--d:.7s"><span>Mest tokens</span><span>tokens · timer</span></div>
+        <div class="plist" id="plist"></div>
+        <p class="fine a-up" style="--d:1.8s">Kundeprosjektene er med blant de andre, uten navn.</p>
+      </div>
+    </section>
+
+    <!-- ordsky -->
+    <section class="card c-sky" data-bg="sky" data-gl="cloud" data-amb="#1E0F4A,#FF2E7E" data-sb="#1E0F4A,#0A0520" aria-label="Ordskyen">
+      <div class="safe">
+        <div class="kicker a-up">Ordskyen</div>
+        <h2 class="h2 a-mask" style="--d:.1s">Prosjektene med <em>flest chatter.</em></h2>
+        <div class="grow"></div>
+        <div class="wcloud" id="wcloud"></div>
+        <div class="stats3" id="skyStats"></div>
+        <p class="fine a-up" style="--d:1.4s" id="skyFine">Jo større ord, jo flere chatter. Tallet ved ordet er antall chatter. Kundeprosjektene er blant de andre.</p>
+      </div>
+    </section>
+
+    <!-- ordene -->
+    <section class="card ink c-romaner" data-bg="romaner" data-gl="books" data-tone="ink" data-amb="#FFD9A8,#FF7A1F" data-sb="#FFF6EA,#F2CDA4" aria-label="Ordene">
+      <div class="safe">
+        <div class="kicker a-up">Ordene</div>
+        <h2 class="h2 a-mask" style="--d:.1s">Claude skrev <em><span id="romN" data-dur="2400" data-delay="300"></span> <span id="romW">romaner</span>.</em></h2>
+        <div class="grow"></div>
+        <div class="shelf" id="shelf" aria-hidden="true"></div>
+        <p class="body a-up" style="--d:2.4s" id="romBody"></p>
+        <p class="fine a-up" style="--d:2.6s" id="romFine"></p>
+      </div>
+    </section>
+
+    <!-- høflighet -->
+    <section class="card c-hoflig" data-bg="hoflig" data-gl="scale" data-amb="#4A1466,#FF2E7E" data-sb="#4A1466,#0C0418" aria-label="Høflighet">
+      <div class="safe">
+        <div class="kicker a-up">Høflighet</div>
+        <h2 class="h2 a-mask" style="--d:.1s" id="hofH"></h2>
+        <div class="grow"></div>
+        <div class="coins-fb" id="coinsFb" aria-hidden="true"></div>
+        <div class="duo">
+          <div class="a-up" style="--d:.35s;--c:var(--cyan)"><b id="nTakk" data-delay="500" data-dur="2400"></b><span>ganger sa du takk</span></div>
+          <div class="a-up" style="--d:.45s;--c:var(--pink)"><b id="nBekl" data-delay="500" data-dur="2400"></b><span>ganger ba Claude om unnskyldning</span></div>
+        </div>
+        <p class="fine a-up" style="--d:3s" id="hofFine"></p>
+      </div>
+    </section>
+
+    <!-- nettet -->
+    <section class="card c-nettet" data-bg="nettet" data-gl="vortex" data-amb="#0D4A5E,#2EE6F0" data-sb="#0D4A5E,#020A10" aria-label="Nettet">
+      <div class="safe">
+        <div class="kicker a-up">Nettet</div>
+        <h2 class="h2 a-mask" style="--d:.1s">Claude leste <em><span id="nSider" data-dur="2600" data-delay="200"></span> nettsider.</em></h2>
+        <div class="grow"></div>
+        <div class="pages-fb" id="pagesFb" aria-hidden="true"></div>
+        <div class="stats3" id="nettStats"></div>
+        <p class="fine a-up" style="--d:1.8s" id="nettFine"></p>
+      </div>
+    </section>
+
+    <!-- slutt -->
+    <section class="card c-slutt" data-bg="slutt" data-gl="outro" data-amb="#3A1070,#FF7A1F" data-sb="#3A1070,#06020D" aria-label="Oppsummering">
+      <div class="safe">
+        <div class="kicker a-up" id="endKicker"></div>
+        <h2 class="h2 a-mask" style="--d:.1s">Året med Claude, <em>samlet.</em></h2>
+        <div class="sum" id="sum"></div>
+        <p class="outro a-up" style="--d:1s">Godt jobbet, <em>begge to.</em></p>
+        <div class="grow"></div>
+        <div class="endbtns">
+          <button class="again a-up" style="--d:1.3s" id="again" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Se igjen</button>
+          <a class="try a-up" style="--d:1.45s" id="tryBtn" href="https://vibelabs.no/plugins/year-in-review-26" target="_blank" rel="noopener">Lag din egen</a>
+        </div>
+        <div class="vl-end a-up" style="--d:1.6s"><svg class="vl-logo" viewBox="0 0 6007 718" role="img" aria-label="Vibelabs"><use href="#vl-logo"/></svg><span>vibelabs.no/plugins/year-in-review-26</span></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="sheet" id="shotSheet" role="dialog" aria-modal="true" aria-labelledby="shotTitle" hidden>
+    <div class="sheet-in">
+      <div class="kicker">Del</div>
+      <h3 id="shotTitle">Bildet ditt, i 9:16.</h3>
+      <div class="shot"><img id="shotImg" alt="Delingsbilde av kortet"></div>
+      <p id="shotHint">Trykk og hold på bildet for å lagre det, eller last det ned.</p>
+      <div class="sheet-btns">
+        <a class="again" id="shotDl" download="claude-aret-2026.png" href="#">Last ned</a>
+        <button type="button" id="shotClose" class="try">Lukk</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sr" aria-live="polite" id="live"></div>
+</main>
+<button class="side next" id="btnNext" aria-label="Neste kort">&#8594;</button>
+</div>
+<div class="keyhint" aria-hidden="true">← → · mellomrom · trykk eller sveip</div>
+
+<script id="yir-data" type="application/json">__DATA__</script>
+
+<script type="module">
+const root = document.documentElement;
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('gl');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D = JSON.parse(document.getElementById('yir-data').textContent);
+function fail(){ root.classList.remove('gl-pending', 'gl-on', 'gl-show'); root.classList.add('no3d'); }
+
+let THREE = null;
+// Vis den enkle versjonen hvis Three.js bruker lang tid, men bytt til 3D når den kommer.
+const slow = setTimeout(() => { if (!THREE) fail(); }, 9000);
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (e) { clearTimeout(slow); fail(); }
+if (THREE) {
+  clearTimeout(slow);
+  root.classList.remove('no3d');
+  try { init(); } catch (e) { console.error(e); fail(); }
+}
+
+function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function init(){
+  const probe = document.createElement('canvas');
+  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) { fail(); return; }
+  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true, powerPreference: 'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const v3 = (h) => { const n = parseInt(h.replace('#', ''), 16); return new THREE.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
+  const ptr = {x: 0, y: 0, tx: 0, ty: 0};
+  stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); ptr.tx = (e.clientX - r.left) / r.width * 2 - 1; ptr.ty = (e.clientY - r.top) / r.height * 2 - 1; });
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const eOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+  const eBack = (k) => { const x = clamp01(k); return x >= 1 ? 1 : 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2); };
+  const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const ramp = (stops) => { const cs = stops.map((h) => new THREE.Color(h)); return (k, out) => { const t = clamp01(k) * (cs.length - 1), a = Math.min(cs.length - 2, Math.floor(t)); return out.copy(cs[a]).lerp(cs[a + 1], t - a); }; };
+
+  const NOISE = `
+  vec3 mod289(vec3 x){ return x - floor(x * (1.0 / 289.0)) * 289.0; }
+  vec4 mod289(vec4 x){ return x - floor(x * (1.0 / 289.0)) * 289.0; }
+  vec4 permute(vec4 x){ return mod289(((x * 34.0) + 1.0) * x); }
+  vec4 taylorInvSqrt(vec4 r){ return 1.79284291400159 - 0.85373472095314 * r; }
+  float snoise(vec3 v){
+    const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+    vec3 i = floor(v + dot(v, C.yyy));
+    vec3 x0 = v - i + dot(i, C.xxx);
+    vec3 g = step(x0.yzx, x0.xyz);
+    vec3 l = 1.0 - g;
+    vec3 i1 = min(g.xyz, l.zxy);
+    vec3 i2 = max(g.xyz, l.zxy);
+    vec3 x1 = x0 - i1 + C.xxx;
+    vec3 x2 = x0 - i2 + C.yyy;
+    vec3 x3 = x0 - D.yyy;
+    i = mod289(i);
+    vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+    float n_ = 0.142857142857;
+    vec3 ns = n_ * D.wyz - D.xzx;
+    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+    vec4 x_ = floor(j * ns.z);
+    vec4 y_ = floor(j - 7.0 * x_);
+    vec4 x = x_ * ns.x + ns.yyyy;
+    vec4 y = y_ * ns.x + ns.yyyy;
+    vec4 h = 1.0 - abs(x) - abs(y);
+    vec4 b0 = vec4(x.xy, y.xy);
+    vec4 b1 = vec4(x.zw, y.zw);
+    vec4 s0 = floor(b0) * 2.0 + 1.0;
+    vec4 s1 = floor(b1) * 2.0 + 1.0;
+    vec4 sh = -step(h, vec4(0.0));
+    vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+    vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+    vec3 p0 = vec3(a0.xy, h.x);
+    vec3 p1 = vec3(a0.zw, h.y);
+    vec3 p2 = vec3(a1.xy, h.z);
+    vec3 p3 = vec3(a1.zw, h.w);
+    vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+    p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+    vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+    m = m * m;
+    return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+  }`;
+  function iri(cols, amp, freq){
+    return new THREE.ShaderMaterial({
+      uniforms: {uTime: {value: 0}, uAmp: {value: amp}, uFreq: {value: freq}, uC1: {value: v3(cols[0])}, uC2: {value: v3(cols[1])}, uC3: {value: v3(cols[2])}, uC4: {value: v3(cols[3])}},
+      vertexShader: `uniform float uTime; uniform float uAmp; uniform float uFreq;
+        varying vec3 vN; varying vec3 vV; varying float vD; varying vec3 vP;
+        ${NOISE}
+        void main(){
+          vec3 n = normalize(normal);
+          float d = snoise(position * uFreq + vec3(0.0, uTime * 0.22, uTime * 0.13));
+          d += 0.45 * snoise(position * uFreq * 2.3 - vec3(uTime * 0.17));
+          vD = d;
+          vec3 p = position + n * d * uAmp;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          vN = normalize(normalMatrix * n);
+          vV = normalize(-mv.xyz);
+          vP = p;
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uC4; uniform float uTime;
+        varying vec3 vN; varying vec3 vV; varying float vD; varying vec3 vP;
+        void main(){
+          vec3 n = normalize(vN); vec3 v = normalize(vV);
+          float fr = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.2);
+          float band = 0.5 + 0.5 * sin(vD * 4.2 + vP.y * 2.4 + uTime * 0.6);
+          vec3 col = mix(uC1, uC2, band);
+          col = mix(col, uC3, smoothstep(-0.3, 0.9, n.x) * 0.55);
+          col = mix(col, uC4, fr * 0.85);
+          vec3 L = normalize(vec3(-0.4, 0.8, 0.6));
+          float spec = pow(max(dot(reflect(-L, n), v), 0.0), 28.0);
+          col += vec3(1.0, 0.95, 0.9) * spec * 0.6;
+          col *= 0.8 + 0.2 * max(dot(n, L), 0.0);
+          gl_FragColor = vec4(col, 1.0);
+        }`
+    });
+  }
+  function frame(cam){ const halfH = Math.tan(cam.fov * Math.PI / 360) * cam.position.length(); return {halfH, halfW: halfH * cam.aspect}; }
+
+  /* ---- intro: levende form ---- */
+  function Intro(){
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, .1, 100); camera.position.set(0, 0, 9);
+    const mat = iri(['#FF2E7E', '#FF7A1F', '#6C2BFF', '#FFE9C7'], .2, .85);
+    const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 48), mat);
+    const ringMat = new THREE.MeshBasicMaterial({color: 0xFFF4E6, transparent: true, opacity: .55});
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, .012, 12, 220), ringMat);
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.85, .008, 12, 220), ringMat);
+    const g = new THREE.Group(); g.add(blob, ring, ring2); scene.add(g);
+    ring.rotation.x = 1.25; ring2.rotation.x = 1.1; ring2.rotation.y = .5;
+    return {scene, camera,
+      enter(){},
+      resize(w, h){ camera.aspect = w / h; camera.updateProjectionMatrix(); const f = frame(camera); const R = Math.min(f.halfW * .62, f.halfH * .36); g.scale.setScalar(R); g.position.y = f.halfH * .2; },
+      update(t){ mat.uniforms.uTime.value = t; const e = eOut(t / 1.4); blob.scale.setScalar(.3 + .7 * e); blob.rotation.y = t * .12 + ptr.x * .4; blob.rotation.x = ptr.y * .25; ring.rotation.z = t * .2; ring2.rotation.z = -t * .14; ringMat.opacity = .55 * e; }
+    };
+  }
+
+  /* ---- tokens: én prikk per million ---- */
+  function Tokens(){
+    const total = D.tokens.totalt;
+    const unit = Math.pow(10, Math.max(5, Math.ceil(Math.log10(Math.max(1, total) / 60000))));
+    const N = Math.max(300, Math.min(60000, Math.round(total / unit)));
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .1, 100); camera.position.set(0, 0, 10);
+    const rnd = mulberry(7), gs = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+    const tgt = new Float32Array(N * 3), src = new Float32Array(N * 3), pos = new Float32Array(N * 3), col = new Float32Array(N * 3), del = new Float32Array(N);
+    const cr = ramp(['#FFF4E6', '#FFD23F', '#FF7A1F', '#FF2E7E', '#6C2BFF', '#2EE6F0']), c = new THREE.Color();
+    for (let i = 0; i < N; i++){
+      let x, y, z, r;
+      if (rnd() < .16){ r = Math.pow(rnd(), 1.6) * .55; const a = rnd() * Math.PI * 2, b = Math.acos(2 * rnd() - 1); x = Math.sin(b) * Math.cos(a) * r; z = Math.sin(b) * Math.sin(a) * r; y = Math.cos(b) * r * .6; }
+      else { r = .2 + Math.pow(rnd(), .7) * 2.1; const arm = i % 3, a = arm / 3 * Math.PI * 2 + r * 1.5 + gs() * .35 * (1.2 - r / 2.6); x = Math.cos(a) * r + gs() * .1; z = Math.sin(a) * r + gs() * .1; y = gs() * .07 * (1.4 - r / 2.4); }
+      tgt.set([x, y, z], i * 3);
+      const a2 = rnd() * Math.PI * 2, b2 = Math.acos(2 * rnd() - 1), r2 = Math.cbrt(rnd()) * .3;
+      src.set([Math.sin(b2) * Math.cos(a2) * r2, Math.cos(b2) * r2, Math.sin(b2) * Math.sin(a2) * r2], i * 3);
+      del[i] = Math.min(1, r / 2.3) * .9 + rnd() * .25;
+      cr(r / 2.35 + gs() * .06, c); col.set([c.r, c.g, c.b], i * 3);
+    }
+    pos.set(src);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const mat = new THREE.PointsMaterial({size: .03, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true});
+    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false;
+    const g = new THREE.Group(); g.add(pts); scene.add(g);
+    const tilt = new THREE.Group(); tilt.add(g); tilt.rotation.x = .62; tilt.rotation.z = -.12; scene.add(tilt);
+    let revT = null, settled = false, S = 1;
+    function lay(t){
+      const k0 = revT == null ? 0 : t - revT;
+      let done = true;
+      for (let i = 0; i < N; i++){
+        const p = eOut((k0 - del[i]) / 1.5), j = i * 3;
+        if (p < 1) done = false;
+        pos[j] = src[j] + (tgt[j] - src[j]) * p; pos[j + 1] = src[j + 1] + (tgt[j + 1] - src[j + 1]) * p; pos[j + 2] = src[j + 2] + (tgt[j + 2] - src[j + 2]) * p;
+      }
+      geo.attributes.position.needsUpdate = true;
+      return done;
+    }
+    return {scene, camera,
+      enter(){ settled = false; revT = .5; pos.set(src); geo.attributes.position.needsUpdate = true; },
+      resize(w, h){ camera.aspect = w / h; camera.updateProjectionMatrix(); const f = frame(camera); S = Math.min(f.halfW * .92, f.halfH * .62) / 2.3; tilt.scale.setScalar(S); tilt.position.y = f.halfH * .3; mat.size = .034 * S * Math.min(1.6, Math.max(.7, Math.sqrt(30000 / N))); },
+      update(t){
+        if (!settled){ if (lay(t) && revT != null) settled = true; }
+        const pre = revT == null;
+        g.scale.setScalar(pre ? 1 + Math.sin(t * 2.4) * .06 : 1);
+        g.rotation.y = t * (pre ? .5 : .07);
+        tilt.rotation.x = .62 + ptr.y * .12; tilt.rotation.y = ptr.x * .25;
+      }
+    };
+  }
+
+  /* ---- du mot Claude: én kube per melding ---- */
+  function Duel(){
+    const A = D.meldinger.du, B = D.meldinger.claude_svar;
+    const per = Math.max(1, Math.ceil((A + B) / 30000));
+    const na = Math.max(1, Math.round(A / per)), nb = Math.max(1, Math.round(B / per)), nmax = Math.max(na, nb);
+    const ra = Math.cbrt(na / nmax), rb = Math.cbrt(nb / nmax), gap = .45;
+    const edge = Math.cbrt(4.18879 / nmax) * .74;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, .1, 100); camera.position.set(0, 0, 9);
+    scene.add(new THREE.HemisphereLight(0xFFE6F2, 0x2A0B66, 1.7));
+    const dl = new THREE.DirectionalLight(0xffffff, 2.6); dl.position.set(3, 4, 6); scene.add(dl);
+    const world = new THREE.Group(); scene.add(world);
+    const W = 2 * ra + 2 * rb + gap;
+    function ball(n, R, cx, stops, seed){
+      const rnd = mulberry(seed), mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({roughness: .35, metalness: .1}), n);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
+      const grp = new THREE.Group(); grp.position.x = cx; grp.add(mesh); world.add(grp);
+      const tg = [], sr = [], rr = [], dd = [], cr = ramp(stops), c = new THREE.Color();
+      for (let i = 0; i < n; i++){
+        const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u), r = R * Math.cbrt((i + .5) / n);
+        tg.push(new THREE.Vector3(s * Math.cos(a) * r, u * r, s * Math.sin(a) * r));
+        sr.push(new THREE.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(4 + rnd() * 5).sub(grp.position));
+        rr.push(rnd()); dd.push(rnd() * 1.5);
+        cr(r / Math.max(R, .001) * .85 + rnd() * .15, c); mesh.setColorAt(i, c);
+      }
+      return {mesh, grp, tg, sr, rr, dd, n};
+    }
+    const balls = [ball(na, ra, -W / 2 + ra, ['#FFF4E6', '#FFD23F', '#FF7A1F', '#FF2E7E'], 3), ball(nb, rb, W / 2 - rb, ['#FFF4E6', '#7C4DFF', '#2EE6F0', '#9CF8FF'], 9)];
+    const dummy = new THREE.Object3D();
+    let settled = false;
+    function place(t){
+      for (const b of balls){
+        for (let i = 0; i < b.n; i++){
+          const p = clamp01((t - b.dd[i]) / 1.1), e = 1 - Math.pow(1 - p, 3);
+          dummy.position.copy(b.sr[i]).lerp(b.tg[i], e);
+          dummy.rotation.set((1 - e) * 6 * b.rr[i], (1 - e) * 4 * b.rr[i], 0);
+          dummy.scale.setScalar(edge * (.3 + .7 * e));
+          dummy.updateMatrix(); b.mesh.setMatrixAt(i, dummy.matrix);
+        }
+        b.mesh.instanceMatrix.needsUpdate = true;
+      }
+    }
+    return {scene, camera,
+      enter(){ settled = false; place(0); },
+      resize(w, h){ camera.aspect = w / h; camera.updateProjectionMatrix(); const f = frame(camera); const s = Math.min(f.halfW * 1.8 / W, f.halfH * .62 / (2 * Math.max(ra, rb))); world.scale.setScalar(s); world.position.y = f.halfH * .02; },
+      update(t){ if (!settled){ place(t); if (t > 2.7) settled = true; } balls[0].grp.rotation.y = t * .3 + ptr.x * .4; balls[1].grp.rotation.y = -t * .12 + ptr.x * .4; world.rotation.x = .15 + ptr.y * .15; }
+    };
+  }
+
+  /* ---- subagenter: chatter i bane og en sverm av agenter ---- */
+  function Orbit(){
+    const K = Math.max(3, Math.min(40, D.agenter.maks_samtidige_chatter || 8));
+    const NA = Math.max(50, Math.min(20000, D.agenter.totalt || 0));
+    const cols = ['#FF2E7E', '#FFD23F', '#2EE6F0', '#FFF4E6', '#C8B5FF', '#7CF5C8', '#FF7A1F'];
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .1, 100); camera.position.set(0, 0, 11);
+    scene.add(new THREE.HemisphereLight(0xFFF1E0, 0x2A0B40, 1.4));
+    const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(-4, 6, 8); scene.add(key);
+    const glow = new THREE.PointLight(0xFF7A1F, 18, 9, 1.6); scene.add(glow);
+    const world = new THREE.Group(); scene.add(world);
+    const coreMat = new THREE.MeshPhysicalMaterial({color: new THREE.Color('#FF7A1F'), emissive: new THREE.Color('#FF4A1A'), emissiveIntensity: .45, roughness: .2, metalness: .05, clearcoat: 1, clearcoatRoughness: .06, sheen: .6, sheenColor: new THREE.Color('#FFD23F')});
+    const core = new THREE.Mesh(new THREE.SphereGeometry(.85, 96, 64), coreMat); world.add(core);
+    const gTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,170,90,.9)'); gr.addColorStop(.4, 'rgba(255,110,40,.35)'); gr.addColorStop(1, 'rgba(255,90,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const aura = new THREE.Sprite(new THREE.SpriteMaterial({map: gTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); aura.scale.setScalar(3.8); aura.position.z = -.4; world.add(aura);
+    const orbit = new THREE.Group(); orbit.rotation.x = 1.1; orbit.rotation.z = -.18; world.add(orbit);
+    const RR = 2.5;
+    const ringMat = new THREE.MeshBasicMaterial({color: 0xFFF4E6, transparent: true, opacity: .16});
+    orbit.add(new THREE.Mesh(new THREE.TorusGeometry(RR, .01, 8, 240), ringMat));
+    const spheres = [];
+    for (let i = 0; i < K; i++){
+      const m = new THREE.Mesh(new THREE.SphereGeometry(.17, 32, 24), new THREE.MeshPhysicalMaterial({color: new THREE.Color(cols[i % cols.length]), roughness: .22, clearcoat: 1, emissive: new THREE.Color(cols[i % cols.length]), emissiveIntensity: .2}));
+      const a = i / K * Math.PI * 2; m.position.set(Math.cos(a) * RR, Math.sin(a) * RR, 0); orbit.add(m); spheres.push(m);
+    }
+    // strømmer fra hver chat inn mot kjernen
+    const PER = 6, NP = K * PER;
+    const pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(NP * 3), pCol = new Float32Array(NP * 3);
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({size: .14, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}));
+    pts.frustumCulled = false; world.add(pts);
+    const baseCol = spheres.map((m) => m.material.color);
+    // svermen
+    const rnd = mulberry(11), sGeo = new THREE.BufferGeometry(), sPos = new Float32Array(NA * 3), sCol = new Float32Array(NA * 3), cr = ramp(['#FFD23F', '#FF7A1F', '#FF2E7E', '#C8B5FF', '#2EE6F0']), cc = new THREE.Color();
+    for (let i = 0; i < NA; i++){
+      const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u), r = 1.2 + Math.pow(rnd(), .8) * 3.1;
+      sPos.set([s * Math.cos(a) * r, u * r * .62, s * Math.sin(a) * r], i * 3);
+      cr(rnd(), cc); sCol.set([cc.r, cc.g, cc.b], i * 3);
+    }
+    sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3)); sGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
+    const sMat = new THREE.PointsMaterial({size: .05, map: dotTex, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending});
+    const swarm = new THREE.Points(sGeo, sMat); swarm.frustumCulled = false; world.add(swarm);
+    const wp = new THREE.Vector3(), tmp = new THREE.Vector3();
+    let revT = null;
+    return {scene, camera,
+      enter(){ revT = .4; },
+      resize(w, h){ camera.aspect = w / h; camera.updateProjectionMatrix(); const f = frame(camera); const R = Math.min(f.halfW * .9 / 4.2, f.halfH * .4 / 4.2); world.scale.setScalar(R); world.position.y = f.halfH * .3; sMat.size = .055 * Math.max(.8, Math.min(1.6, Math.sqrt(3000 / NA))); },
+      update(t){
+        core.scale.setScalar(Math.max(.001, eBack((t - .1) / 1.1)));
+        aura.material.opacity = Math.min(1, t) * (.85 + Math.sin(t * 2.2) * .15);
+        orbit.rotation.z = -.18 + t * .16;
+        world.rotation.y = ptr.x * .25; world.rotation.x = ptr.y * .12;
+        world.updateMatrixWorld(true);
+        spheres.forEach((m, i) => {
+          m.scale.setScalar(Math.max(.001, eBack((t - .3 - i * .04) / .8)));
+          m.getWorldPosition(wp); const wl = world.worldToLocal(tmp.copy(wp));
+          for (let k = 0; k < PER; k++){
+            const u = ((t * .4 + k / PER + i * .13) % 1), j = (i * PER + k) * 3, s = clamp01((t - .9 - i * .03) * 1.5);
+            pPos[j] = wl.x * (1 - u); pPos[j + 1] = wl.y * (1 - u) + Math.sin(u * Math.PI) * .4; pPos[j + 2] = wl.z * (1 - u);
+            const b = s * Math.sin(u * Math.PI) * (u < .92 ? 1 : (1 - u) / .08);
+            pCol[j] = baseCol[i].r * b; pCol[j + 1] = baseCol[i].g * b; pCol[j + 2] = baseCol[i].b * b;
+          }
+        });
+        pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+        const k = revT == null ? 0 : eOut((t - revT) / 1.8);
+        sMat.opacity = .9 * k; swarm.scale.setScalar(.25 + .75 * k); swarm.rotation.y = t * .05; swarm.rotation.x = Math.sin(t * .1) * .1;
+      }
+    };
+  }
+
+  /* ---- modeller: smultring i 3D ---- */
+  function Donut(){
+    const parts = D.modeller.andel, cols = ['#FF2E7E', '#FFD23F', '#2EE6F0', '#FF7A1F', '#C8B5FF', '#FFF4E6'];
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .1, 100); camera.position.set(0, 0, 9);
+    scene.add(new THREE.HemisphereLight(0xFFF1E0, 0x2A0B66, 1.5));
+    const dl = new THREE.DirectionalLight(0xffffff, 2.4); dl.position.set(-3, 5, 6); scene.add(dl);
+    const dl2 = new THREE.DirectionalLight(0x2EE6F0, 1.1); dl2.position.set(4, -3, 2); scene.add(dl2);
+    const tilt = new THREE.Group(); tilt.rotation.x = -1.02; scene.add(tilt);
+    const spin = new THREE.Group(); tilt.add(spin);
+    const tot = parts.reduce((s, p) => s + p[1], 0) || 1, gapA = .045;
+    let a0 = Math.PI / 2;
+    const segs = parts.map((p, i) => {
+      const arc = Math.max(.02, p[1] / tot * Math.PI * 2 - gapA);
+      const m = new THREE.Mesh(new THREE.TorusGeometry(1, .34, 32, Math.max(6, Math.round(arc * 40)), arc), new THREE.MeshPhysicalMaterial({color: new THREE.Color(cols[i % cols.length]), roughness: .28, clearcoat: 1, clearcoatRoughness: .1, emissive: new THREE.Color(cols[i % cols.length]), emissiveIntensity: .12}));
+      const g = new THREE.Group(); g.rotation.z = -(a0 - Math.PI / 2) - arc - gapA / 2 + Math.PI / 2; g.add(m); spin.add(g);
+      const mid = g.rotation.z + arc / 2; g.userData = {mid, i};
+      a0 += arc + gapA;
+      return g;
+    });
+    return {scene, camera,
+      enter(){},
+      resize(w, h){ camera.aspect = w / h; camera.updateProjectionMatrix(); const f = frame(camera); tilt.scale.setScalar(Math.min(f.halfW * .66, f.halfH * .34) / 1.34); tilt.position.y = f.halfH * .2; },
+      update(t){
+        segs.forEach((g) => { const k = eBack((t - .2 - g.userData.i * .14) / .9), out = (1 - eOut((t - .2 - g.userData.i * .14) / 1.4)) * .9; g.scale.setScalar(Math.max(.001, k)); g.position.set(Math.cos(g.userData.mid) * out, Math.sin(g.userData.mid) * out, 0); });
+        spin.rotation.z = -t * .12; tilt.rotation.x = -1.02 + ptr.y * .15; tilt.rotation.y = ptr.x * .2;
+      }
+    };
+  }
+
+  /* ---- dagene som landskap ---- */
+  function Land(){
+    const vals = D.dager.meldinger_per_dag, n = vals.length, max = Math.max(1, ...vals);
+    const peak = window.__yirPeak || {idx: vals.indexOf(max), val: max, date: '', startDow: 0};
+    const SD = peak.startDow, cols = Math.floor((n - 1 + SD) / 7) + 1, HS = 6.2 / max, zc = (cols - 1) / 2;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .5, 600);
+    scene.add(new THREE.HemisphereLight(0xC9CFFF, 0x1A0B30, 1.25));
+    const d1 = new THREE.DirectionalLight(0xffffff, 2.4); d1.position.set(-8, 20, 14); scene.add(d1);
+    const d2 = new THREE.DirectionalLight(0xFF5FA0, 1.3); d2.position.set(12, 6, -10); scene.add(d2);
+    const geo = new THREE.BoxGeometry(.84, 1, .84); geo.translate(0, .5, 0);
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({roughness: .45, metalness: .05}), n);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; scene.add(mesh);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(7.8, .16, cols + .8), new THREE.MeshStandardMaterial({color: 0x1B1440, roughness: .9}));
+    slab.position.y = -.09; scene.add(slab);
+    const cr = ramp(['#2B2270', '#3B39C9', '#9B2FE0', '#FF2E7E', '#FF7A1F', '#FFD23F']), zero = new THREE.Color('#2A2160'), c = new THREE.Color();
+    const pos = [];
+    for (let i = 0; i < n; i++){
+      const cc = Math.floor((i + SD) / 7), r = (i + SD) % 7, v = vals[i];
+      pos.push([(r - 3), (cc - zc), Math.max(v * HS, .06), cc]);
+      if (v <= 0) c.copy(zero); else cr(v / max, c);
+      mesh.setColorAt(i, c);
+    }
+    const dummy = new THREE.Object3D();
+    let settled = false;
+    function grow(t){
+      for (let i = 0; i < n; i++){
+        const p = pos[i], e = eBack((t - .25 - p[3] * .05) / .9);
+        dummy.position.set(p[0], 0, p[1]); dummy.scale.set(1, Math.max(.001, p[2] * e), 1); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    const EL = .62, AZ = .42, target = new THREE.Vector3(0, 1.2, 0);
+    let dist = 60, W = 1, H = 1;
+    const corners = [];
+    for (const x of [-3.6, 3.6]) for (const y of [0, 6.2]) for (const z of [-zc - .5, zc + .5]) corners.push(new THREE.Vector3(x, y, z));
+    function dir(az){ return new THREE.Vector3(Math.sin(az) * Math.cos(EL), Math.sin(EL), Math.cos(az) * Math.cos(EL)); }
+    function placeCam(az){ camera.position.copy(target).addScaledVector(dir(az), dist); camera.lookAt(target); camera.updateMatrixWorld(); }
+    function bounds(){ let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const q = new THREE.Vector3(); for (const p of corners){ q.copy(p).project(camera); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); } return {x0, x1, y0, y1}; }
+    const anchors = [
+      {el: document.getElementById('lblPeak'), p: () => { const q = pos[peak.idx]; return new THREE.Vector3(q[0], q[2] + .5, q[1]); }, center: true},
+      {el: document.getElementById('lblStart'), p: () => new THREE.Vector3(-4.2, 0, -zc + .5), right: true},
+      {el: document.getElementById('lblEnd'), p: () => new THREE.Vector3(-4.2, 0, zc - .5), right: true}
+    ];
+    function labels(){
+      const q = new THREE.Vector3();
+      for (const a of anchors){
+        if (!a.el) continue;
+        q.copy(a.p()).project(camera);
+        let x = (q.x + 1) / 2 * W, y = (1 - q.y) / 2 * H;
+        const bw = a.el.offsetWidth, bh = a.el.offsetHeight;
+        if (a.center){ x -= bw / 2; y -= bh + Math.max(14, H * .03); }
+        else if (a.right){ x -= bw; y -= bh / 2; }
+        x = Math.max(8, Math.min(W - bw - 8, x));
+        a.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      }
+    }
+    return {scene, camera,
+      enter(){ settled = false; grow(0); },
+      resize(w, h){
+        W = w; H = h; camera.aspect = w / h; camera.clearViewOffset(); camera.updateProjectionMatrix();
+        let lo = 5, hi = 500;
+        for (let k = 0; k < 40; k++){ dist = (lo + hi) / 2; placeCam(AZ); const b = bounds(); if (b.x1 - b.x0 <= 1.8 && b.y1 - b.y0 <= 1.3) hi = dist; else lo = dist; }
+        dist = hi * 1.04; placeCam(AZ);
+        const b = bounds(), cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+        camera.setViewOffset(w, h, cx * w / 2, (-.12 - cy) * h / 2, w, h);
+      },
+      update(t){
+        if (!settled){ grow(t); if (t > .25 + cols * .05 + 1) settled = true; }
+        placeCam(AZ + Math.sin(t * .22) * .07 + ptr.x * .05);
+        labels();
+      }
+    };
+  }
+
+  /* ---- ordsky: tett ordplakat i 3D ---- */
+  function Cloud(){
+    const P = D.prosjekter;
+    const list = (P.navngitte || []).slice().sort((a, b) => b.chatter - a.chatter || b.tokens - a.tokens).slice(0, 24);
+    const max = Math.max(1, ...list.map((x) => x.chatter));
+    const cols = ['#FFD23F', '#FF2E7E', '#2EE6F0', '#FF7A1F', '#C8B5FF', '#7CF5C8', '#FFF4E6', '#FF8FB8'];
+    const order = list.map((x, i) => ({txt: x.navn, n: x.chatter, fs: 30 + 70 * Math.sqrt(x.chatter / max), col: cols[i % cols.length]}));
+    const nAndre = P.antall - list.length;
+    if (nAndre > 0) order.push({txt: '+' + nAndre + ' andre', fs: 36, col: '#C8B5FF', andre: true});
+    const SANS = '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif';
+    const SERIF = '"Instrument Serif", "Iowan Old Style", serif';
+    const MONO = '"DM Mono", ui-monospace, monospace';
+    const CR = .3;                       // tallet ved ordet er 30 % av ordets størrelse
+    const LAG = 6;                       // lag bak hvert ord, gir dybde
+    const font = (w, px) => w.andre ? `italic 400 ${px * 1.1}px ${SERIF}` : `800 ${px}px ${SANS}`;
+    const meas = document.createElement('canvas').getContext('2d');
+    function measure(w){
+      meas.font = font(w, 100); w.tw = meas.measureText(w.txt).width / 100;
+      w.cw = 0;
+      if (w.n != null){ meas.font = `500 ${CR * 100}px ${MONO}`; w.cw = meas.measureText(String(w.n)).width / 100 + .06; }
+      w.bw = (w.tw + w.cw + .16) * w.fs; w.bh = .9 * w.fs;
+    }
+    function texFor(w){
+      const S = Math.min(2.6, 2048 / w.bw), px = w.fs * S;
+      const c = document.createElement('canvas'); c.width = Math.ceil(w.bw * S); c.height = Math.ceil(w.fs * 1.3 * S);
+      const g = c.getContext('2d'), base = c.height / 2 + px * .3;
+      g.fillStyle = '#fff'; g.font = font(w, px); g.fillText(w.txt, px * .08, base);
+      if (w.n != null){ g.globalAlpha = .75; g.font = `500 ${px * CR}px ${MONO}`; g.fillText(String(w.n), px * (.08 + w.tw + .06), base - px * .46); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      return {t, w: c.width / S, h: c.height / S};
+    }
+    // Ord for ord ut fra midten i en spiral, til det finner en ledig plass.
+    function layout(A){
+      const placed = [];
+      const hit = (x, y, w) => placed.some((p) => Math.abs(x - p.x) * 2 < w.bw + p.w.bw && Math.abs(y - p.y) * 2 < w.bh + p.w.bh);
+      order.forEach((w, i) => {
+        let x = 0, y = 0;
+        if (i) for (let th = i * .9; th < 600; th += .04){ const r = 3 * (th - i * .9); x = Math.cos(th) * r * A; y = Math.sin(th) * r; if (!hit(x, y, w)) break; }
+        placed.push({x, y, w});
+      });
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      placed.forEach((p) => { x0 = Math.min(x0, p.x - p.w.bw / 2); x1 = Math.max(x1, p.x + p.w.bw / 2); y0 = Math.min(y0, p.y - p.w.bh / 2); y1 = Math.max(y1, p.y + p.w.bh / 2); });
+      placed.forEach((p) => { p.x -= (x0 + x1) / 2; p.y -= (y0 + y1) / 2; });
+      return {placed, W: x1 - x0, H: y1 - y0};
+    }
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .1, 100); camera.position.set(0, 0, 9);
+    const root3 = new THREE.Group(); scene.add(root3);
+    const groups = [], trash = [];
+    let lastW = 0, lastH = 0;
+    function build(){
+      groups.forEach((g) => root3.remove(g)); groups.length = 0;
+      trash.forEach((d) => d.dispose()); trash.length = 0;
+      order.forEach(measure);
+      order.forEach((w, i) => {
+        const tx = texFor(w), geo = new THREE.PlaneGeometry(tx.w, tx.h), col = new THREE.Color(w.col), grp = new THREE.Group();
+        trash.push(tx.t, geo);
+        for (let k = LAG; k >= 0; k--){
+          const m = new THREE.MeshBasicMaterial({map: tx.t, transparent: true, depthWrite: false, color: k ? col.clone().multiplyScalar(.5 - k * .05) : col});
+          const mesh = new THREE.Mesh(geo, m);
+          mesh.position.set(k * w.fs * .006, -k * w.fs * .011, -k * w.fs * .02);
+          grp.add(mesh); trash.push(m);
+        }
+        grp.userData = {x: 0, y: 0, z: i === 0 ? 30 : ((i * 37) % 7 - 3) * 6};
+        root3.add(grp); groups.push(grp);
+      });
+      if (lastW) fit(lastW, lastH);
+    }
+    function fit(w, h){
+      lastW = w; lastH = h; camera.aspect = w / h; camera.updateProjectionMatrix();
+      const f = frame(camera), aw = f.halfW * 2 * .88, ah = f.halfH * 2 * .38;
+      // Velg formen som gir store ord og en tett sky: skala ganger hvor mye av rammen ordene fyller.
+      const areal = order.reduce((s, w) => s + w.bw * w.bh, 0);
+      let best = null;
+      for (const A of [.5, .7, .9, 1.2, 1.6, 2.1, 2.8, 3.6]){
+        const L = layout(A), sc = Math.min(aw / L.W, ah / L.H), score = sc * Math.sqrt(areal / (L.W * L.H));
+        if (!best || score > best.score) best = {L, sc, score};
+      }
+      root3.scale.setScalar(best.sc); root3.position.y = f.halfH * .1;
+      groups.forEach((g, i) => { g.userData.x = best.L.placed[i].x; g.userData.y = -best.L.placed[i].y; });
+    }
+    build();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+    const rnd = mulberry(5), dGeo = new THREE.BufferGeometry(), dPos = new Float32Array(500 * 3);
+    for (let i = 0; i < 500; i++) dPos.set([(rnd() - .5) * 900, (rnd() - .5) * 1000, -60 - rnd() * 260], i * 3);
+    dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+    const dust = new THREE.Points(dGeo, new THREE.PointsMaterial({size: .028, map: dotTex, color: 0xC8B5FF, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending}));
+    root3.add(dust);
+    return {scene, camera,
+      enter(){},
+      resize: fit,
+      update(t){
+        root3.rotation.x = -.08 + ptr.y * .18 + Math.sin(t * .5) * .03;
+        root3.rotation.y = ptr.x * .32 + Math.sin(t * .35) * .09;
+        groups.forEach((g, i) => {
+          const u = g.userData, e = eOut((t - .15 - i * .09) / 1.1);
+          g.position.set(u.x, u.y + Math.sin(t * .9 + i * 1.7) * 2.5, u.z - (1 - e) * 700);
+          g.scale.setScalar(.6 + .4 * e);
+          for (const m of g.children) m.material.opacity = e;
+        });
+        dust.material.opacity = .55 * eOut(t / 1.2);
+      }
+    };
+  }
+
+  /* ---- felles for ordene, høflighet og nettet ---- */
+  const nf = (v, d) => new Intl.NumberFormat('nb-NO', {minimumFractionDigits: d, maximumFractionDigits: d}).format(v);
+  // Tegner en tekstur på et lerret. Tegnes på nytt når skriftene er lastet.
+  function canvasTex(w, h, draw, srgb = true){
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); draw(g, w, h);
+    const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; });
+    return t;
+  }
+
+  /* ---- ordene: én bok per roman, stablet i to tårn ---- */
+  function Books(){
+    const F = D.fakta, R = F.roman_ord || 90000;
+    const rc = F.ord_claude / R, rd = F.ord_du / R, unit = Math.max(1, Math.ceil(Math.round(rc) / 15));
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, 0, 13);
+    scene.add(new THREE.HemisphereLight(0xFFF6EA, 0xC08A5A, 1.6));
+    const key = new THREE.DirectionalLight(0xFFFFFF, 2.4); key.position.set(-4, 7, 6); scene.add(key);
+    const warm = new THREE.DirectionalLight(0xFFB27A, .9); warm.position.set(5, 2, 2); scene.add(warm);
+    const COLS = ['#FF2E7E', '#6C2BFF', '#FF7A1F', '#2EE6F0', '#170B2E', '#FFD23F', '#2A1BFF', '#E0146A'];
+    const lyse = {'#FFD23F': 1, '#2EE6F0': 1};
+    const pages = new THREE.MeshStandardMaterial({roughness: .85, map: canvasTex(256, 64, (g, w, h) => {
+      g.fillStyle = '#FFF6E6'; g.fillRect(0, 0, w, h);
+      for (let y = 2; y < h; y += 3){ g.fillStyle = y % 2 ? 'rgba(160,110,60,.22)' : 'rgba(160,110,60,.1)'; g.fillRect(0, y, w, 1); }
+    })});
+    const stoff = COLS.map((c) => {
+      const ink = lyse[c] ? 'rgba(23,11,46,.55)' : 'rgba(255,244,230,.75)';
+      const spine = canvasTex(320, 60, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = ink; g.fillRect(22, 0, 5, h); g.fillRect(w - 27, 0, 5, h); g.fillRect(w * .32, h * .38, w * .36, h * .24); });
+      const cover = canvasTex(256, 176, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = ink; g.fillRect(w * .3, h * .42, w * .4, 6); g.fillRect(w * .38, h * .53, w * .24, 4); });
+      const sm = new THREE.MeshStandardMaterial({map: spine, roughness: .55}), cm = new THREE.MeshStandardMaterial({map: cover, roughness: .55});
+      return [pages, pages, cm, cm, sm, pages];   // +x, -x, topp, bunn, rygg (mot oss), bak
+    });
+    const geo = new THREE.BoxGeometry(1.6, .3, 1.1);
+    const world = new THREE.Group(); scene.add(world);
+    const tilt = new THREE.Group(); world.add(tilt);
+    const shadowTex = canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(110,50,10,.5)'); gr.addColorStop(1, 'rgba(110,50,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+    function tower(val, x, seed){
+      const rnd = mulberry(seed), n = Math.floor(val + 1e-6), frac = Math.round((val - n) * 10) / 10;
+      const count = Math.max(1, n + (frac >= .1 ? 1 : 0));
+      const grp = new THREE.Group(); grp.position.x = x; tilt.add(grp);
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.6), new THREE.MeshBasicMaterial({map: shadowTex, transparent: true, depthWrite: false, opacity: 0}));
+      sh.rotation.x = -Math.PI / 2; sh.position.y = .002; grp.add(sh);
+      const list = []; let y = 0, last = -1;
+      for (let i = 0; i < count; i++){
+        const th = i < n ? .27 + rnd() * .07 : Math.max(.035, .3 * frac);   // den siste, tynne boka er resten
+        let k; do { k = Math.floor(rnd() * COLS.length); } while (k === last); last = k;
+        const m = new THREE.Mesh(geo, stoff[k]); m.visible = false; grp.add(m);
+        list.push({m, y: y + th / 2, th, sx: .88 + rnd() * .22, sz: .9 + rnd() * .18, ry: (rnd() - .5) * .55, ox: (rnd() - .5) * .16, oz: (rnd() - .5) * .16, spin: (rnd() - .5) * 3.2});
+        y += th;
+      }
+      return {grp, list, h: y, sh, x};
+    }
+    const tC = tower(rc / unit, -1.2, 5), tD = tower(rd / unit, 1.2, 8);
+    const maxH = Math.max(tC.h, tD.h, 1.2);
+    function label(top, bottom){
+      const tex = canvasTex(512, 170, (g) => { g.fillStyle = '#170B2E'; g.textAlign = 'center'; g.font = '500 30px "DM Mono", ui-monospace, monospace'; g.fillText(top, 256, 42); g.font = '800 84px "Bricolage Grotesque", system-ui, sans-serif'; g.fillText(bottom, 256, 136); });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3 * 170 / 512), new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, opacity: 0}));
+      world.add(m); return m;
+    }
+    const lC = label('CLAUDE', nf(rc, rc < 10 ? 1 : 1)), lD = label('DU', nf(rd, 1));
+    const STEP = Math.min(.17, 2.1 / Math.max(tC.list.length, tD.list.length)), T0 = .35, FALL = .5;
+    function anim(tw, t){
+      tw.list.forEach((b, i) => {
+        const land = T0 + i * STEP + FALL, p = (t - land + FALL) / FALL, m = b.m;
+        if (p <= 0){ m.visible = false; return; }
+        m.visible = true;
+        const q = clamp01(p), dt = Math.max(0, t - land), sq = p >= 1 ? .22 * Math.exp(-dt * 10) * Math.cos(dt * 26) : 0;
+        m.position.set(b.ox, b.y + 7.5 * (1 - q * q) - b.th * sq * .5, b.oz);
+        m.rotation.set(0, b.ry + b.spin * (1 - q), (1 - q) * .35 * Math.sign(b.spin));
+        m.scale.set(b.sx * (1 + sq * .4), b.th / .3 * (1 - sq), b.sz * (1 + sq * .4));
+      });
+      tw.sh.material.opacity = .9 * clamp01((t - T0 - FALL) / .5);
+    }
+    const vC = new THREE.Vector3(), vD = new THREE.Vector3();
+    function place(t){
+      vC.set(tC.x, 0, .7).applyEuler(tilt.rotation); vD.set(tD.x, 0, .7).applyEuler(tilt.rotation);
+      const y = Math.min(vC.y, vD.y) - .55, o = clamp01((t - T0 - FALL - .2) / .5);
+      lC.position.set(vC.x, y, .9); lD.position.set(vD.x, y, .9);
+      lC.material.opacity = lD.material.opacity = o;
+    }
+    return {scene, camera,
+      enter(){ tC.list.concat(tD.list).forEach((b) => { b.m.visible = false; }); },
+      resize(w, h){ camera.aspect = w / h; camera.updateProjectionMatrix(); const f = frame(camera); const S = Math.min(f.halfW * 1.85 / 4.4, f.halfH * .86 / (maxH + .9)); world.scale.setScalar(S); world.position.y = -f.halfH * .35; },
+      update(t){
+        tilt.rotation.set(.3 + ptr.y * .08, -.45 + Math.sin(t * .3) * .1 + ptr.x * .35, 0);
+        anim(tC, t); anim(tD, t);
+        place(t);
+      }
+    };
+  }
+
+  /* ---- høflighet: takk mot unnskyldninger på en vekt ---- */
+  function Scale(){
+    const F = D.fakta, cu = Math.max(1, Math.ceil(Math.max(F.takk, F.beklager) / 120));
+    const nL = Math.round(F.takk / cu), nR = Math.round(F.beklager / cu), nS = Math.min(30, F.helt_rett || 0);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .1, 100); camera.position.set(0, 0, 13);
+    scene.add(new THREE.HemisphereLight(0xFFEAF6, 0x2A0B40, 1.5));
+    const key = new THREE.DirectionalLight(0xFFFFFF, 2.3); key.position.set(-3, 6, 6); scene.add(key);
+    const rimP = new THREE.DirectionalLight(0xFF4FA0, 1.8); rimP.position.set(5, 2, -4); scene.add(rimP);
+    const rimC = new THREE.DirectionalLight(0x2EE6F0, 1.2); rimC.position.set(-5, 1, -3); scene.add(rimC);
+    const cream = new THREE.MeshStandardMaterial({color: 0xFFF1E0, roughness: .42});
+    const gold = new THREE.MeshStandardMaterial({color: 0xFFC83A, roughness: .3, metalness: .35, emissive: 0x3A2200});
+    const rig = new THREE.Group(); scene.add(rig);
+    const PH = 2.9, L = 1.6, LS = 1.55, PR = 1.0, PY = .22 + PH;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.85, 1.05, .22, 64), cream); base.position.y = .11;
+    const foot = new THREE.Mesh(new THREE.TorusGeometry(.95, .04, 12, 80), gold); foot.rotation.x = Math.PI / 2; foot.position.y = .2;
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(.08, .13, PH, 32), cream); pillar.position.y = .22 + PH / 2;
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(.2, 32, 20), gold); knob.position.y = PY;
+    rig.add(base, foot, pillar, knob);
+    const beam = new THREE.Group(); beam.position.y = PY; rig.add(beam);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(.065, .065, 2 * L, 24), gold); bar.rotation.z = Math.PI / 2; beam.add(bar);
+    const needle = new THREE.Mesh(new THREE.ConeGeometry(.06, .6, 16), gold); needle.position.y = .4; beam.add(needle);
+    [-1, 1].forEach((sd) => { const cap = new THREE.Mesh(new THREE.SphereGeometry(.1, 20, 14), gold); cap.position.x = sd * L; beam.add(cap); });
+    const coinGeo = new THREE.CylinderGeometry(.17, .17, .055, 32);
+    function myntStoff(fill, edge, word, size){
+      const top = canvasTex(128, 128, (g) => { g.fillStyle = fill; g.fillRect(0, 0, 128, 128); g.strokeStyle = edge; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 50, 0, Math.PI * 2); g.stroke(); g.fillStyle = edge; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 400 ' + size + 'px "Instrument Serif", Georgia, serif'; g.fillText(word, 64, 66); });
+      const face = new THREE.MeshStandardMaterial({map: top, roughness: .32, metalness: .15});
+      return [new THREE.MeshStandardMaterial({color: edge, roughness: .35, metalness: .3}), face, face];
+    }
+    const dummy = new THREE.Object3D();
+    function pan(n, stoff, seed){
+      const grp = new THREE.Group(); rig.add(grp);
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(PR, PR * .78, .14, 64), cream); grp.add(dish);
+      const rimM = new THREE.Mesh(new THREE.TorusGeometry(PR, .04, 12, 90), gold); rimM.rotation.x = Math.PI / 2; rimM.position.y = .07; grp.add(rimM);
+      const coins = new THREE.InstancedMesh(coinGeo, stoff, Math.max(1, n)); coins.count = n; coins.frustumCulled = false; coins.instanceMatrix.setUsage(THREE.DynamicDrawUsage); grp.add(coins);
+      const rnd = mulberry(seed), P = [[0, 0]];
+      for (let k = 0; k < 6; k++) P.push([Math.cos(k * Math.PI / 3 + .5) * .4, Math.sin(k * Math.PI / 3 + .5) * .4]);
+      const slots = [];
+      for (let i = 0; i < n; i++){
+        const st = P[i % 7], lv = Math.floor(i / 7);
+        // Samme tempo som tallet som teller opp: 2,4 s fra 0,5 s, med samme kurve.
+        const x = 1 - Math.pow(1 - (i + 1) / n, .25);
+        slots.push({x: st[0] + (rnd() - .5) * .05, z: st[1] + (rnd() - .5) * .05, y: .07 + .0275 + lv * .057, ry: rnd() * 6.28, tx: (rnd() - .5) * .1, spin: 2 + rnd() * 4, land: .5 + 2.4 * x});
+      }
+      return {grp, coins, slots, n};
+    }
+    const pL = pan(nL, myntStoff('#2EE6F0', '#0F7F8A', 'takk', 34), 4), pR = pan(nR, myntStoff('#FF2E7E', '#8A0A3E', 'beklager', 24), 6);
+    const sPos = new Float32Array(2 * 3 * 2 * 3), sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    const strings = new THREE.LineSegments(sGeo, new THREE.LineBasicMaterial({color: 0xFFF1E0, transparent: true, opacity: .8})); strings.frustumCulled = false; rig.add(strings);
+    const shape = new THREE.Shape();
+    for (let k = 0; k < 10; k++){ const r = k % 2 ? .075 : .18, a = k / 10 * Math.PI * 2 + Math.PI / 2; if (k) shape.lineTo(Math.cos(a) * r, Math.sin(a) * r); else shape.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    shape.closePath();
+    const starGeo = new THREE.ExtrudeGeometry(shape, {depth: .05, bevelEnabled: true, bevelThickness: .02, bevelSize: .015, bevelSegments: 2}); starGeo.center();
+    const starMat = new THREE.MeshStandardMaterial({color: 0xFFD23F, roughness: .3, metalness: .4, emissive: 0x7A5200});
+    const stars = []; for (let k = 0; k < nS; k++){ const m = new THREE.Mesh(starGeo, starMat); m.scale.setScalar(.0001); rig.add(m); stars.push(m); }
+    const FALL = .38;
+    function drop(P, t){
+      let landed = 0;
+      P.slots.forEach((sl, i) => {
+        const p = (t - sl.land + FALL) / FALL;
+        if (p <= 0) dummy.scale.setScalar(.0001);
+        else {
+          const q = clamp01(p); if (q >= 1) landed++;
+          dummy.position.set(sl.x, sl.y + 4.2 * (1 - q * q), sl.z);
+          dummy.rotation.set((1 - q) * sl.spin, sl.ry, q >= 1 ? sl.tx : (1 - q) * 1.2);
+          dummy.scale.setScalar(1);
+        }
+        dummy.updateMatrix(); P.coins.setMatrixAt(i, dummy.matrix);
+      });
+      P.coins.instanceMatrix.needsUpdate = true;
+      return landed;
+    }
+    let th = 0, vel = 0, lastT = 0;
+    function hang(P, sd, j){
+      const ex = sd * L * Math.cos(th), ey = PY - sd * L * Math.sin(th);
+      P.grp.position.set(ex, ey - LS, 0); P.grp.rotation.z = -vel * .05;
+      for (let k = 0; k < 3; k++){
+        const a = Math.PI / 2 + k * Math.PI * 2 / 3, o = (j * 3 + k) * 6;
+        sPos[o] = ex; sPos[o + 1] = ey; sPos[o + 2] = 0;
+        sPos[o + 3] = ex + Math.cos(a) * PR * .95; sPos[o + 4] = ey - LS + .07; sPos[o + 5] = Math.sin(a) * PR * .95;
+      }
+    }
+    return {scene, camera,
+      enter(){ th = 0; vel = 0; lastT = 0; },
+      resize(w, h){ camera.aspect = w / h; camera.updateProjectionMatrix(); const f = frame(camera); const S = Math.min(f.halfW * 1.86 / 5.4, f.halfH * .95 / 4.3); rig.scale.setScalar(S); rig.position.y = -f.halfH * .03 - 2.1 * S; },
+      update(t){
+        const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t;
+        const wL = drop(pL, t), wR = drop(pR, t);
+        const target = .55 * Math.tanh(1.8 * (wR - wL) / Math.max(1, wR + wL));
+        if (t > 50){ th = target; vel = 0; } else { vel += ((target - th) * 30 - vel * 5) * dt; th += vel * dt; }
+        beam.rotation.z = -th;
+        hang(pL, -1, 0); hang(pR, 1, 1); sGeo.attributes.position.needsUpdate = true;
+        stars.forEach((m, k) => {
+          const a = k / nS * Math.PI * 2 + t * .45, e = eBack((t - 3.1 - k * .07) / .5);
+          m.position.set(Math.cos(a) * 1.35, PY + .95 + Math.sin(t * 1.4 + k) * .07, Math.sin(a) * .8);
+          m.rotation.set(0, t * 1.6 + k, 0); m.scale.setScalar(Math.max(.0001, e));
+        });
+        rig.rotation.set(.22 + ptr.y * .08, Math.sin(t * .35) * .18 + ptr.x * .35, 0);
+      }
+    };
+  }
+
+  /* ---- nettet: en virvel med én side per nettside ---- */
+  function Vortex(){
+    const F = D.fakta, per = Math.max(1, Math.ceil(F.nettsider / 30000));
+    const N = Math.max(200, Math.round(F.nettsider / per)), NS = Math.max(100, Math.min(20000, Math.round(F.websok / per)));
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .1, 100); camera.position.set(0, 0, 11);
+    // fire små nettsider i ett bilde
+    const atlas = canvasTex(1024, 192, (g) => {
+      const tops = ['#FF2E7E', '#2EE6F0', '#FFD23F', '#6C2BFF'], blocks = ['#FFD9E8', '#CFF8FB', '#FFF0C2', '#E3D7FF'];
+      for (let k = 0; k < 4; k++){
+        const x0 = k * 256, rr = mulberry(20 + k), wide = k % 2 === 1;
+        g.fillStyle = '#FFFFFF'; g.fillRect(x0, 0, 256, 192);
+        g.fillStyle = tops[k]; g.fillRect(x0, 0, 256, 26);
+        g.fillStyle = 'rgba(255,255,255,.85)'; [12, 26, 40].forEach((dx) => { g.beginPath(); g.arc(x0 + dx, 13, 4.5, 0, 7); g.fill(); });
+        g.fillStyle = blocks[k]; if (wide) g.fillRect(x0 + 14, 38, 228, 62); else g.fillRect(x0 + 14, 40, 104, 104);
+        const tx = wide ? x0 + 14 : x0 + 130, tw = wide ? 228 : 112, ty = wide ? 112 : 44;
+        g.fillStyle = '#170B2E'; g.fillRect(tx, ty, tw * .75, 10);
+        g.fillStyle = '#B9B2C8'; for (let l = 0; l < (wide ? 3 : 7); l++) g.fillRect(tx, ty + 22 + l * 12, tw * (.55 + rr() * .45), 6);
+        g.fillStyle = tops[k]; g.fillRect(wide ? x0 + 170 : x0 + 14, 160, 72, 16);
+      }
+    }, false);
+    const plane = new THREE.PlaneGeometry(1, .75);
+    const geo = new THREE.InstancedBufferGeometry(); geo.index = plane.index;
+    geo.setAttribute('position', plane.getAttribute('position')); geo.setAttribute('uv', plane.getAttribute('uv'));
+    const rnd = mulberry(31), seed = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++){ seed[i * 4] = rnd(); seed[i * 4 + 1] = rnd(); seed[i * 4 + 2] = rnd(); seed[i * 4 + 3] = Math.floor(rnd() * 4); }
+    geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 4)); geo.instanceCount = N;
+    const U = {uTime: {value: 0}, uRev: {value: 0}, uSize: {value: .15}, uMap: {value: atlas}, uGlow: {value: v3('#9CF8FF')}, uFog: {value: v3('#0A3646')}, uDepth: {value: new THREE.Vector2(10, 13)}};
+    const pagesMat = new THREE.ShaderMaterial({uniforms: U, side: THREE.DoubleSide,
+      vertexShader: `uniform float uTime; uniform float uRev; uniform float uSize;
+        attribute vec4 aSeed;
+        varying vec2 vUv; varying float vShade; varying float vP; varying float vDepth;
+        mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
+        mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
+        mat3 rotZ(float a){ float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }
+        void main(){
+          float p = fract(aSeed.x + uTime * (0.018 + aSeed.y * 0.02));       // 0 øverst i trakten, 1 i sluket
+          float r = mix(3.0, 0.14, pow(p, 0.55));
+          float th = aSeed.z * 6.2831853 + p * 9.0 + uTime * (0.1 + 0.7 * p * p);
+          float y = mix(1.5, -1.9, pow(p, 0.85)) + (aSeed.y - 0.5) * 0.6 * (1.0 - p);
+          float rv = clamp((uRev * 2.2 - (1.0 - p) * 0.9 - aSeed.y * 0.5) / 0.7, 0.0, 1.0);
+          rv = 1.0 - pow(1.0 - rv, 3.0);
+          r += (1.0 - rv) * 3.0; y += (1.0 - rv) * 2.5;
+          float s = uSize * mix(1.3, 0.2, p) * smoothstep(0.0, 0.04, p) * (1.0 - smoothstep(0.93, 1.0, p)) * rv;
+          mat3 R = rotY(-th) * rotX(0.7 + (aSeed.y - 0.5) * 1.2) * rotZ(aSeed.x * 6.2831853 + uTime * (0.4 + aSeed.z * 0.8));
+          vec3 pos = vec3(cos(th) * r, y, sin(th) * r) + R * vec3(position.xy * s, 0.0);
+          vec4 mvp = modelViewMatrix * vec4(pos, 1.0);
+          vDepth = -mvp.z;
+          vShade = 0.5 + 0.5 * abs(dot(R * vec3(0.0, 0.0, 1.0), normalize(vec3(-0.3, 0.9, 0.4))));
+          vUv = vec2((aSeed.w + uv.x) / 4.0, uv.y);
+          vP = p;
+          gl_Position = projectionMatrix * mvp;
+        }`,
+      fragmentShader: `uniform sampler2D uMap; uniform vec3 uGlow; uniform vec3 uFog; uniform vec2 uDepth;
+        varying vec2 vUv; varying float vShade; varying float vP; varying float vDepth;
+        void main(){
+          vec3 c = texture2D(uMap, vUv).rgb * vShade;
+          c = mix(c, uGlow, smoothstep(0.6, 0.97, vP) * 0.7);
+          c = mix(c, uFog, (1.0 - smoothstep(0.0, 0.2, vP)) * 0.35);
+          c = mix(c, uFog, smoothstep(uDepth.x, uDepth.y, vDepth) * 0.7);
+          gl_FragColor = vec4(c, 1.0);
+        }`
+    });
+    const pagesMesh = new THREE.Mesh(geo, pagesMat); pagesMesh.frustumCulled = false;
+    // søkene: gnister som går raskere inn mot midten
+    const sseed = new Float32Array(NS * 4), r2 = mulberry(57);
+    for (let i = 0; i < NS * 4; i++) sseed[i] = r2();
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NS * 3), 3)); sg.setAttribute('aSeed', new THREE.BufferAttribute(sseed, 4));
+    const SU = {uTime: U.uTime, uRev: U.uRev, uMap: {value: dotTex}, uPx: {value: 40}};
+    const sparks = new THREE.Points(sg, new THREE.ShaderMaterial({uniforms: SU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `uniform float uTime; uniform float uRev; uniform float uPx; attribute vec4 aSeed; varying float vA; varying vec3 vC;
+        void main(){
+          float p = fract(aSeed.x + uTime * (0.05 + aSeed.y * 0.06));
+          float r = mix(3.3, 0.12, pow(p, 0.5));
+          float th = aSeed.z * 6.2831853 + p * 12.0 + uTime * 0.2;
+          float y = mix(1.8, -1.95, pow(p, 0.85)) + (aSeed.y - 0.5) * 0.9 * (1.0 - p);
+          vec4 mv = modelViewMatrix * vec4(cos(th) * r, y, sin(th) * r, 1.0);
+          gl_PointSize = uPx * (0.5 + aSeed.w) * (1.0 - p * 0.5) / -mv.z;
+          vA = clamp(uRev * 2.0 - 0.6 - aSeed.w * 0.6, 0.0, 1.0) * smoothstep(0.0, 0.08, p) * (1.0 - smoothstep(0.9, 1.0, p));
+          vC = mix(vec3(0.18, 0.9, 0.94), vec3(1.0, 0.82, 0.25), step(0.82, aSeed.y));
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `uniform sampler2D uMap; varying float vA; varying vec3 vC;
+        void main(){ float a = texture2D(uMap, gl_PointCoord).a * vA; gl_FragColor = vec4(vC * a, a); }`
+    }));
+    sparks.frustumCulled = false;
+    const coreMat = iri(['#2EE6F0', '#6C2BFF', '#FF2E7E', '#FFF4E6'], .16, 1.5);
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.34, 40), coreMat); core.position.y = -1.95;
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({map: dotTex, color: 0x6FF2FF, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false}));
+    glow.scale.setScalar(2.6); glow.position.copy(core.position);
+    const vg = new THREE.Group(); vg.add(pagesMesh, sparks, glow, core); scene.add(vg);
+    return {scene, camera,
+      enter(){},
+      resize(w, h){ camera.aspect = w / h; camera.updateProjectionMatrix(); const f = frame(camera); const S = Math.min(f.halfW * 1.15 / 3.0, f.halfH * .95 / 4.3); vg.scale.setScalar(S); vg.position.y = -f.halfH * .04 + .2 * S; SU.uPx.value = 46 * renderer.getPixelRatio() * S / .7; U.uDepth.value.set(camera.position.z - 1.2 * S, camera.position.z + 3.2 * S); },
+      update(t){
+        U.uTime.value = t; U.uRev.value = clamp01(t / 2.4); coreMat.uniforms.uTime.value = t;
+        const e = eOut((t - .2) / 1.2); core.scale.setScalar(.2 + .8 * e); glow.material.opacity = .75 * e * (.85 + .15 * Math.sin(t * 2.2));
+        vg.rotation.set(.38 + ptr.y * .1, 0, -ptr.x * .1);
+      }
+    };
+  }
+
+  /* ---- slutt: flytende former ---- */
+  function Outro(){
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, .1, 100); camera.position.set(0, 0, 10);
+    const m1 = iri(['#FF2E7E', '#FFD23F', '#6C2BFF', '#FFF4E6'], .12, 1.4), m2 = iri(['#2EE6F0', '#6C2BFF', '#FF2E7E', '#FFF4E6'], .3, 1.1), m3 = iri(['#FF7A1F', '#FF2E7E', '#FFD23F', '#FFF4E6'], .1, 1.6);
+    const a = new THREE.Mesh(new THREE.TorusKnotGeometry(.62, .2, 200, 28), m1);
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 32), m2);
+    const c = new THREE.Mesh(new THREE.TorusGeometry(.6, .24, 40, 140), m3);
+    scene.add(a, b, c);
+    let f = {halfW: 2, halfH: 4};
+    return {scene, camera,
+      enter(){},
+      resize(w, h){ camera.aspect = w / h; camera.updateProjectionMatrix(); f = frame(camera); },
+      update(t){
+        [m1, m2, m3].forEach((m) => { m.uniforms.uTime.value = t; });
+        const e = eOut(t / 1.6);
+        a.position.set(f.halfW * .98, f.halfH * .42 + Math.sin(t * .7) * .12, -1); a.rotation.set(t * .3, t * .4, 0);
+        b.position.set(-f.halfW * .95, f.halfH * .05 + Math.sin(t * .6 + 1) * .15, -1); b.rotation.y = t * .2;
+        c.position.set(f.halfW * .95, -f.halfH * .74 + Math.sin(t * .8 + 2) * .1, -.5); c.rotation.set(1 + t * .25, t * .35, 0);
+        [a, b, c].forEach((m, i) => { m.scale.setScalar((i === 1 ? 1.05 : i === 2 ? .85 : 1) * Math.min(f.halfW * .5, 1.3) * e); });
+      }
+    };
+  }
+
+  const scenes = Object.assign({intro: Intro(), tokens: Tokens(), duel: Duel(), orbit: Orbit(), donut: Donut(), land: Land(), cloud: Cloud(), outro: Outro()}, D.fakta ? {books: Books(), scale: Scale(), vortex: Vortex()} : {});
+  let active = null, t0 = 0, raf = 0, lastT = 0;
+  function render(t){ lastT = t; ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06; active.update(t); renderer.render(active.scene, active.camera); }
+  function loop(){ cancelAnimationFrame(raf); const step = (now) => { if (!active) return; render((now - t0) / 1000); raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); }
+  function size(){
+    const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
+    renderer.setSize(w, h, false);
+    for (const s of Object.values(scenes)) s.resize(w, h);
+    if (active && RM) render(99);
+  }
+  function setCard(gl){
+    cancelAnimationFrame(raf);
+    active = gl && scenes[gl] ? scenes[gl] : null;
+    root.classList.toggle('gl-show', !!active);
+    if (!active) return;
+    active.enter();
+    t0 = performance.now();
+    if (RM) render(99); else loop();
+  }
+  size();
+  new ResizeObserver(size).observe(stage);
+  document.addEventListener('yir:card', (e) => setCard(e.detail.gl));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else if (active && !RM) loop(); });
+  window.__yirSnap = () => { if (!active) return null; renderer.render(active.scene, active.camera); return canvas; };
+  root.classList.remove('gl-pending'); root.classList.add('gl-on');
+  setCard(window.__yirGL || null);
+}
+</script>
+
+<script>
+(function(){
+'use strict';
+// Siden slik den er før skriptet endrer noe, til «Last ned siden».
+var D = JSON.parse(document.getElementById('yir-data').textContent);
+// Inne i en ramme (artefakt): nedlasting og delemenyen er sperret, så knappene kopierer i stedet.
+var EMBED = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
+var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var NS = 'http://www.w3.org/2000/svg';
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+var nfCache = {};
+function fmt(v, d){ d = d || 0; if (!nfCache[d]) nfCache[d] = new Intl.NumberFormat('nb-NO', {minimumFractionDigits:d, maximumFractionDigits:d}); return nfCache[d].format(v); }
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function easeBack(t){ var c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+function setCount(el, v, dec){ el.dataset.count = v; el.dataset.dec = dec || 0; el.textContent = fmt(v, dec || 0); }
+function dmy(iso, year){ var p = iso.split('-').map(Number); return p[2] + '.' + p[1] + '.' + (year ? p[0] : ''); }
+function big(n){
+  if (n >= 1e9) return {v: n / 1e9, d: n < 1e11 ? 1 : 0, unit: 'milliarder', short: 'mrd.'};
+  if (n >= 1e6) return {v: n / 1e6, d: n < 1e8 ? 1 : 0, unit: 'millioner', short: 'mill.'};
+  return {v: n, d: 0, unit: '', short: ''};
+}
+function shortN(n){ var b = big(n); if (!b.short) return fmt(Math.round(n)); var d = b.v < 10 ? 1 : 0; return fmt(b.v, d) + ' ' + b.short; }
+function words(n){ var b = big(n); return b.short ? fmt(b.v, b.v < 10 ? 1 : 0) + ' ' + b.unit : fmt(n); }
+function hh(h){ return (h < 10 ? '0' : '') + h; }
+
+var navn = (D.navn || '').trim();
+var P = D.periode, fra = dmy(P.fra), til = dmy(P.til, true);
+var periodeTxt = fra + '–' + til;
+
+/* ---- intro ---- */
+$('#introKicker').textContent = 'Claude-året · ' + periodeTxt;
+if (navn) $('#introTitle').innerHTML = esc(navn) + ',<br><em>dette var</em><br>året med Claude.';
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+
+/* ---- tokens ---- */
+var TB = big(D.tokens.totalt);
+setCount($('#tokBig'), TB.v, TB.d); $('#tokUnit').textContent = TB.unit || 'tusen';
+$('#tokOut').textContent = words(D.tokens.skrevet);
+(function(){ var unit = Math.pow(10, Math.max(5, Math.ceil(Math.log10(Math.max(1, D.tokens.totalt) / 60000)))); $('#tokDot').textContent = 'Hver prikk er ' + (unit === 1e6 ? 'én million' : words(unit)) + ' tokens.'; })();
+
+/* ---- du mot Claude ---- */
+var ratio = D.meldinger.claude_svar / Math.max(1, D.meldinger.du);
+setCount($('#ratio'), ratio, ratio < 10 ? 1 : 0);
+setCount($('#nDu'), D.meldinger.du); setCount($('#nCl'), D.meldinger.claude_svar);
+$('#nSteg').textContent = fmt(D.meldinger.claude_steg);
+(function(){ var a = Math.cbrt(D.meldinger.du / Math.max(D.meldinger.du, D.meldinger.claude_svar)), b = Math.cbrt(D.meldinger.claude_svar / Math.max(D.meldinger.du, D.meldinger.claude_svar)); $('#fbA').style.cssText += ';width:calc(var(--u)*' + (36 * a).toFixed(1) + ');height:calc(var(--u)*' + (36 * a).toFixed(1) + ')'; $('#fbB').style.cssText += ';width:calc(var(--u)*' + (36 * b).toFixed(1) + ');height:calc(var(--u)*' + (36 * b).toFixed(1) + ')'; })();
+
+/* ---- kode ---- */
+var K = D.kode;
+setCount($('#kodeBig'), K.linjer_kode);
+setCount($('#gitC'), K.git_commits); setCount($('#gitR'), K.git_repoer);
+$('#kodeFine').textContent = K.linjer_alt > K.linjer_kode ? 'Tekst, Markdown og data er ikke med. Med dem blir det ' + fmt(K.linjer_alt) + ' linjer.' : '';
+(function(){
+  var L = (K.sprak || []).slice(0, 5), mx = L.length ? L[0][1] : 1;
+  $('#langs').innerHTML = L.map(function(l, i){ return '<li class="lg a-up" style="--d:' + (.8 + i * .09).toFixed(2) + 's;--i:' + i + ';--w:' + (l[1] / mx).toFixed(4) + '"><span>' + esc(l[0]) + '</span><i></i><em>' + fmt(l[1]) + '</em></li>'; }).join('');
+  var cols = ['#FF2E7E', '#FFD23F', '#2EE6F0', '#FF7A1F', '#C8B5FF', '#7CF5C8', '#FFF4E6'], rnd = 7, h = '';
+  function r(){ rnd = (rnd * 9301 + 49297) % 233280; return rnd / 233280; }
+  var lines = [], ind = 0;
+  for (var i = 0; i < 26; i++){
+    if (r() < .25 && ind < 3) ind++; else if (r() < .3 && ind > 0) ind--;
+    var n = 1 + Math.floor(r() * 3), seg = '';
+    for (var k = 0; k < n; k++) seg += '<i style="--w:' + (6 + Math.floor(r() * 22)) + ';--c:' + cols[Math.floor(r() * cols.length)] + '"></i>';
+    lines.push('<div class="cl" style="--ind:' + ind + '">' + seg + '</div>');
+  }
+  $('#codeScroll').innerHTML = lines.join('') + lines.join('');
+})();
+
+/* ---- agenter ---- */
+setCount($('#agBig'), D.agenter.totalt);
+(function(){
+  var t = D.agenter.maks_samtidige_chatter_tid, s = '';
+  if (D.agenter.maks_samtidige_chatter > 1){
+    s = 'På det meste jobbet <b>' + fmt(D.agenter.maks_samtidige_chatter) + ' chatter</b> samtidig';
+    if (t){ var d = new Date(t); s += ', ' + d.getDate() + '.' + (d.getMonth() + 1) + '. kl. ' + hh(d.getHours()) + '.' + hh(d.getMinutes()); }
+    s += '.';
+  }
+  if (D.agenter.maks_samtidige_agenter > 1){
+    s += (s ? ' ' : '') + 'Opptil <b>' + fmt(D.agenter.maks_samtidige_agenter) + ' subagenter</b> var i gang på en gang.';
+  }
+  $('#agBody').innerHTML = s;
+})();
+
+/* ---- modeller ---- */
+(function(){
+  var M = D.modeller.andel, cols = ['#FF2E7E', '#FFD23F', '#2EE6F0', '#FF7A1F', '#C8B5FF', '#FFF4E6'];
+  $('#topMod').textContent = M[0][0];
+  $('#mods').innerHTML = M.map(function(m, i){ return '<li class="md a-up" style="--d:' + (.6 + i * .1).toFixed(2) + 's;--c:' + cols[i % cols.length] + '"><i></i><span>' + esc(m[0]) + '</span><b><span data-count="' + m[1] + '" data-dec="0" data-delay="' + (600 + i * 100) + '">' + fmt(m[1]) + '</span>&nbsp;%</b></li>'; }).join('');
+  $('#modFine').textContent = 'Andel av alle svar, også fra subagentene. ' + fmt(D.modeller.antall) + ' modeller i alt.';
+  var a = 0, stops = M.map(function(m, i){ var s = cols[i % cols.length] + ' ' + a.toFixed(2) + '% ' + (a + m[1]).toFixed(2) + '%'; a += m[1]; return s; });
+  $('#donutFb').style.background = 'conic-gradient(' + stops.join(',') + ')';
+})();
+
+/* ---- døgn (to ringer) ---- */
+var DU = D.dognet.du, CL = D.dognet.claude_timer;
+function argmax(a){ var m = 0; for (var i = 1; i < a.length; i++) if (a[i] > a[m]) m = i; return m; }
+var duTop = argmax(DU), clTop = argmax(CL);
+$('#dognH').innerHTML = 'Du var mest aktiv kl.&nbsp;' + hh(duTop) + '. <em>Claude kl.&nbsp;' + hh(clTop) + '.</em>';
+(function(){
+  var du = 0, cl = 0; for (var h = 2; h < 6; h++){ du += DU[h]; cl += CL[h]; }
+  $('#dognNatt').innerHTML = 'Mellom kl. 02 og 06 sendte du <b>' + fmt(du) + '</b> meldinger. Claude jobbet <b>' + fmt(Math.round(cl)) + '</b> timer.';
+})();
+var clock = (function(){
+  var svg = $('#clock'), mxA = Math.max.apply(null, DU) || 1, mxB = Math.max.apply(null, CL) || 1, gap = .012;
+  var A0 = 13, A1 = 31, B0 = 34, B1 = 53;
+  svg.innerHTML = '<defs><radialGradient id="gYou" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="31"><stop offset=".4" stop-color="#FFD23F"/><stop offset=".75" stop-color="#FF7A1F"/><stop offset="1" stop-color="#FF2E7E"/></radialGradient><radialGradient id="gCl" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="53"><stop offset=".6" stop-color="#2EE6F0"/><stop offset=".85" stop-color="#7C4DFF"/><stop offset="1" stop-color="#C44DFF"/></radialGradient></defs>' +
+    '<circle cx="0" cy="0" r="' + (A0 - 2) + '" fill="rgba(255,244,230,.06)" stroke="rgba(255,244,230,.25)" stroke-width=".4"/>' +
+    '<circle cx="0" cy="0" r="' + (B0 - 1.5) + '" fill="none" stroke="rgba(255,244,230,.18)" stroke-width=".3"/>' +
+    '<circle class="ring" cx="0" cy="0" r="' + (B1 + 3) + '" fill="none" stroke="rgba(255,244,230,.3)" stroke-width=".35" stroke-dasharray=".6 2.4"/>';
+  function mk(h, v, mx, r0, R, fill, label){ var p = document.createElementNS(NS, 'path'); p.setAttribute('fill', fill); var t = document.createElementNS(NS, 'title'); t.textContent = label; p.appendChild(t); svg.appendChild(p); return {p: p, h: h, v: v, mx: mx, r0: r0, R: R}; }
+  var paths = [];
+  for (var h = 0; h < 24; h++){
+    paths.push(mk(h, DU[h], mxA, A0, A1, 'url(#gYou)', 'kl. ' + hh(h) + ': ' + fmt(DU[h]) + ' meldinger fra deg'));
+    paths.push(mk(h, CL[h], mxB, B0, B1, 'url(#gCl)', 'kl. ' + hh(h) + ': ' + fmt(CL[h], 1) + ' timer Claude'));
+  }
+  [['00', 0], ['06', 6], ['12', 12], ['18', 18]].forEach(function(l){ var a = l[1] / 24 * Math.PI * 2 - Math.PI / 2, t = document.createElementNS(NS, 'text'); t.setAttribute('x', (Math.cos(a) * (B1 + 7.5)).toFixed(2)); t.setAttribute('y', (Math.sin(a) * (B1 + 7.5) + 1.5).toFixed(2)); t.setAttribute('text-anchor', 'middle'); t.textContent = l[0]; svg.appendChild(t); });
+  function arc(h, r0, r){
+    var a0 = h / 24 * Math.PI * 2 - Math.PI / 2 + gap * 2, a1 = (h + 1) / 24 * Math.PI * 2 - Math.PI / 2 - gap * 2, f = function(n){ return n.toFixed(2); };
+    return 'M' + f(Math.cos(a0) * r0) + ' ' + f(Math.sin(a0) * r0) + 'L' + f(Math.cos(a0) * r) + ' ' + f(Math.sin(a0) * r) + 'A' + f(r) + ' ' + f(r) + ' 0 0 1 ' + f(Math.cos(a1) * r) + ' ' + f(Math.sin(a1) * r) + 'L' + f(Math.cos(a1) * r0) + ' ' + f(Math.sin(a1) * r0) + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + f(Math.cos(a0) * r0) + ' ' + f(Math.sin(a0) * r0) + 'Z';
+  }
+  function draw(p){ paths.forEach(function(it){ var lp = clamp((p * 1.6 - it.h * .025) / .8, 0, 1); var r = it.r0 + .01 + (it.R - it.r0) * (it.v / it.mx) * (lp >= 1 ? 1 : easeBack(lp)); it.p.setAttribute('d', arc(it.h, it.r0, r)); }); }
+  draw(RM ? 1 : 0);
+  return {draw: draw, dur: 1800};
+})();
+
+/* ---- arbeidstid ---- */
+var A = D.arbeidstid, pct = A.andel_av_full_stilling / 100;
+setCount($('#timerBig'), A.claude_timer); $('#pctTag').textContent = fmt(A.andel_av_full_stilling);
+$('#lineTxt').innerHTML = 'Full stilling · ' + fmt(A.full_stilling_timer) + '&nbsp;t';
+var uker = Math.round(P.dager / 7);
+$('#stillBody').innerHTML = 'Det er <b>' + fmt(A.andel_av_full_stilling) + '&nbsp;%</b> av en full stilling på ' + fmt(A.uketimer, 1).replace(',0', '') + ' timer i uka, i de samme ' + fmt(uker) + ' ukene.';
+$('#stillFine').textContent = 'Bare aktiv tid. Pauser over ' + A.maks_pause_min + ' minutter teller ikke. ' + fmt(A.i_agenter) + ' av timene var subagenter.';
+$('#liquid').parentNode.style.setProperty('--pct', pct);
+$('#liquid').parentNode.style.setProperty('--base', Math.min(.6, .66 / Math.max(pct, .01)).toFixed(4));
+$$('.lvl-tag').forEach(function(el){ el.style.setProperty('--pct', pct); });
+
+/* ---- dager ---- */
+var DAY = D.dager.meldinger_per_dag, dayMax = Math.max.apply(null, DAY) || 1, dayMaxIdx = DAY.indexOf(dayMax);
+var START = P.fra.split('-').map(Number);
+var MND = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+function dateOf(i){ var d = new Date(START[0], START[1] - 1, START[2] + i); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; }
+var START_DOW = (new Date(START[0], START[1] - 1, START[2]).getDay() + 6) % 7;
+window.__yirPeak = {idx: dayMaxIdx, val: dayMax, date: dateOf(dayMaxIdx), startDow: START_DOW};
+$('#lblPeak').textContent = 'Toppdag ' + dateOf(dayMaxIdx) + ' · ' + fmt(dayMax) + ' meldinger';
+$('#lblStart').textContent = MND[START[1] - 1];
+(function(){ var e = P.til.split('-').map(Number); $('#lblEnd').textContent = MND[e[1] - 1]; })();
+$('#legMax').textContent = fmt(dayMax) + ' meldinger';
+$('#dagKicker').textContent = fmt(P.dager) + ' dager · én søyle per dag';
+$('#dagH').innerHTML = 'Claude ble brukt <span data-count="' + D.dager.med_meldinger + '" data-dur="2000">' + fmt(D.dager.med_meldinger) + '</span> av ' + fmt(P.dager) + ' <em>dager.</em>';
+setCount($('#streakN'), D.dager.lengste_rekke);
+(function(){
+  var cols = Math.floor((DAY.length - 1 + START_DOW) / 7) + 1, s = 10, g = 2;
+  var stops = ['#221A4D', '#3B39C9', '#9B2FE0', '#FF2E7E', '#FF7A1F', '#FFD23F'];
+  function col(v){ if (v <= 0) return '#1A1438'; var t = v / dayMax * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(t)); return mix(stops[k], stops[k + 1], t - k); }
+  var out = '<svg viewBox="0 0 ' + (cols * (s + g)) + ' ' + (7 * (s + g)) + '" role="img" aria-label="Meldinger per dag">';
+  DAY.forEach(function(v, i){ var c = Math.floor((i + START_DOW) / 7), r = (i + START_DOW) % 7; out += '<rect x="' + c * (s + g) + '" y="' + r * (s + g) + '" width="' + s + '" height="' + s + '" rx="2" fill="' + col(v) + '"><title>' + dateOf(i) + ' ' + fmt(v) + ' meldinger</title></rect>'; });
+  $('#heat').innerHTML = out + '</svg>';
+})();
+function hex(h){ h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
+function mix(a, b, t){ var A2 = hex(a), B2 = hex(b); return 'rgb(' + A2.map(function(x, i){ return Math.round(x + (B2[i] - x) * t); }).join(',') + ')'; }
+
+/* ---- prosjekter ---- */
+var PR = D.prosjekter;
+setCount($('#prosjBig'), PR.antall);
+(function(){
+  var VIS = 5, top = PR.navngitte.slice(0, VIS), rows = top.map(function(x){ return {n: x.navn, t: x.tokens, h: x.aktive_timer}; });
+  var rest = {t: 0, h: 0}, u = PR.andre, n = PR.antall - top.length;
+  PR.navngitte.slice(VIS).forEach(function(x){ rest.t += x.tokens; rest.h += x.aktive_timer; });
+  if (u){ rest.t += u.tokens; rest.h += u.aktive_timer; }
+  if (n > 0) rows.push({n: fmt(n) + ' andre prosjekter', t: rest.t, h: rest.h, rest: true});
+  var mx = Math.max.apply(null, rows.map(function(r){ return r.t; })) || 1;
+  $('#plist').innerHTML = rows.map(function(r, i){ return '<div class="pr a-up' + (r.rest ? ' rest' : '') + '" style="--i:' + i + ';--w:' + (r.t / mx).toFixed(4) + ';--d:' + (.8 + i * .1).toFixed(2) + 's"><span>' + esc(r.n) + '</span><em>' + shortN(r.t) + '</em><em class="h">' + fmt(r.h) + '&nbsp;t</em><i></i></div>'; }).join('');
+})();
+
+/* ---- ordsky ---- */
+(function(){
+  var items = PR.navngitte.slice().sort(function(a, b){ return b.chatter - a.chatter; }), mx = items.length ? items[0].chatter : 1;
+  var cols = ['#FFD23F', '#FF2E7E', '#2EE6F0', '#FFF4E6', '#FF7A1F', '#C8B5FF', '#7CF5C8'];
+  var nAndre = PR.antall - Math.min(22, items.length);
+  $('#wcloud').innerHTML = items.slice(0, 22).map(function(x, i){ return '<span style="--c:' + cols[i % cols.length] + ';font-size:calc(var(--u)*' + (3.4 + 7.6 * Math.sqrt(x.chatter / mx)).toFixed(2) + ')">' + esc(x.navn) + '<sup>' + fmt(x.chatter) + '</sup></span>'; }).join('')
+    + (nAndre > 0 ? '<span class="andre" style="--c:#C8B5FF">+' + fmt(nAndre) + ' andre</span>' : '');
+  // Statistikk under skyen: chatter i alt, toppens andel og prosjekter med én chat.
+  var tot = PR.chatter || items.reduce(function(s, x){ return s + x.chatter; }, 0) + (PR.andre ? PR.andre.chatter : 0), topp = items[0];
+  var tiles = [[tot, 'chatter i ' + fmt(PR.antall) + ' prosjekter', '#FFD23F', '']];
+  if (topp && tot) tiles.push([Math.round(100 * topp.chatter / tot), 'av chattene var i ' + esc(topp.navn), '#FF2E7E', '&nbsp;%']);
+  if (PR.med_en_chat != null) tiles.push([PR.med_en_chat, 'prosjekter med bare én chat', '#2EE6F0', '']);
+  $('#skyStats').innerHTML = tiles.map(function(t, i){ return '<div class="a-up" style="--c:' + t[2] + ';--d:' + (1 + i * .12).toFixed(2) + 's"><b><span data-count="' + t[0] + '" data-dur="1600" data-delay="' + (1000 + i * 120) + '">' + fmt(t[0]) + '</span>' + t[3] + '</b><span class="l">' + t[1] + '</span></div>'; }).join('');
+  if (PR.median_chatter != null) $('#skyFine').textContent = 'Jo større ord, jo flere chatter. Tallet ved ordet er antall chatter. Medianen var ' + fmt(PR.median_chatter, PR.median_chatter % 1 ? 1 : 0) + ' chatter per prosjekt. Kundeprosjektene er blant de andre.';
+})();
+
+/* ---- ordene, høflighet, nettet ---- */
+var F = D.fakta, BOOKS = null;
+(function(){
+  if (!F){ $$('.c-romaner, .c-hoflig, .c-nettet').forEach(function(el){ el.remove(); }); return; }
+  // Ordene: én bok per roman. Blir det for mange, står hver bok for flere romaner.
+  var R = F.roman_ord || 90000, rc = F.ord_claude / R, rd = F.ord_du / R;
+  var unit = Math.max(1, Math.ceil(Math.round(rc) / 15));
+  setCount($('#romN'), rc, rc < 10 ? 1 : 0);
+  $('#romW').textContent = Math.abs(rc - 1) < .05 ? 'roman' : 'romaner';
+  var cols = ['#170B2E', '#E0146A', '#6C2BFF', '#FF7A1F', '#FFD23F', '#FFF4E6'], lys = {'#FFD23F': 1, '#FFF4E6': 1}, rnd = 11, last = -1;
+  function r(){ rnd = (rnd * 9301 + 49297) % 233280; return rnd / 233280; }
+  function bok(){ var k; do { k = Math.floor(r() * cols.length); } while (k === last); last = k; return {c: cols[k], h: .7 + r() * .3, w: 4.2 + r() * 1.4}; }
+  function rad(n){ var a = []; for (var i = 0; i < n; i++) a.push(bok()); return a; }
+  BOOKS = {c: rad(Math.max(1, Math.round(rc / unit))), d: rad(Math.max(rd >= .05 ? 1 : 0, Math.round(rd / unit)))};
+  var i0 = 0;
+  function html(label, a){ var b = a.map(function(x){ return '<i' + (lys[x.c] ? ' class="lys"' : '') + ' style="--i:' + (i0++) + ';--c:' + x.c + ';--h:' + x.h.toFixed(2) + ';--w:' + x.w.toFixed(2) + '"></i>'; }).join(''); return '<div class="srow"><span>' + label + '</span><div class="books">' + b + '</div></div>'; }
+  $('#shelf').innerHTML = html('Claude', BOOKS.c) + html('Du', BOOKS.d);
+  $('#romBody').innerHTML = 'Svarene fra Claude var på <b>' + fmt(F.ord_claude) + ' ord</b>. Du skrev <b>' + fmt(F.ord_du) + '</b>, omtrent ' + fmt(rd, rd < 10 ? 1 : 0) + ' ' + (Math.abs(rd - 1) < .05 ? 'roman' : 'romaner') + '.';
+  $('#romFine').textContent = (unit > 1 ? 'Hver bok er ' + unit + ' romaner. ' : 'Hver bok er én roman. ') + 'En roman er regnet som ' + fmt(R) + ' ord. Tekst du limte inn, er med.';
+
+  // Høflighet
+  var tk = F.takk || 0, bk = F.beklager || 0, cu = Math.max(1, Math.ceil(Math.max(tk, bk) / 120));
+  $('#hofH').innerHTML = bk > tk ? 'Claude ba om unnskyldning <em>oftere enn du sa takk.</em>' : 'Du sa takk <em>oftere enn Claude ba om unnskyldning.</em>';
+  setCount($('#nTakk'), tk); setCount($('#nBekl'), bk);
+  $('#hofFine').innerHTML = 'Claude sa også «helt rett» ' + fmt(F.helt_rett || 0) + ' ganger.<span class="gl-only"> Det er stjernene. ' + (cu > 1 ? 'Hver mynt er ' + cu + ' meldinger.' : 'Hver mynt er én melding.') + '</span>';
+
+  (function(){
+    var k = Math.max(1, Math.ceil(Math.max(tk, bk) / 22)), i = 0;
+    function stack(n, label, c, c2){ var h = '<div><span>' + label + '</span>'; for (var j = 0; j < Math.max(1, Math.round(n / k)); j++) h += '<i style="--i:' + (i++) + ';--c:' + c + ';--c2:' + c2 + '"></i>'; return h + '</div>'; }
+    $('#coinsFb').innerHTML = stack(tk, 'takk', '#2EE6F0', '#0F7F8A') + stack(bk, 'beklager', '#FF2E7E', '#8A0A3E');
+  })();
+
+  // Nettet
+  $('#pagesFb').innerHTML = (function(){ var c = ['#FF2E7E', '#2EE6F0', '#FFD23F', '#6C2BFF'], h = ''; for (var i = 0; i < 180; i++) h += '<i style="--i:' + i + ';--c:' + c[(i * 7 + (i >> 3)) % 4] + '"></i>'; return h; })();
+  var per = Math.max(1, Math.ceil((F.nettsider || 0) / 30000));
+  setCount($('#nSider'), F.nettsider || 0);
+  var T = [[F.websok || 0, 'søk på nettet', '#2EE6F0'], [F.nettleser || 0, 'ganger i nettleseren', '#FFD23F'], [F.skjermbilder || 0, 'skjermbilder', '#FF2E7E']];
+  $('#nettStats').innerHTML = T.map(function(t, i){ return '<div class="a-up" style="--c:' + t[2] + ';--d:' + (1.2 + i * .12).toFixed(2) + 's"><b><span data-count="' + t[0] + '" data-dur="1600" data-delay="' + (1200 + i * 120) + '">' + fmt(t[0]) + '</span></b><span class="l">' + t[1] + '</span></div>'; }).join('');
+  $('#nettFine').innerHTML = '<span class="gl-only">' + (per > 1 ? 'Hvert ark i virvelen er ' + per + ' nettsider. ' : 'Hvert ark i virvelen er én nettside. ') + '</span>Det Claude og subagentene hentet og så på.';
+})();
+
+/* ---- slutt ---- */
+$('#endKicker').textContent = 'Claude-året · ' + (navn ? navn + ' · ' : '') + periodeTxt;
+(function(){
+  var S = [
+    ['hero', TB.v, TB.d, TB.short ? TB.short + ' tokens' : 'tokens'],
+    ['', D.meldinger.du, 0, 'meldinger fra deg'],
+    ['', D.meldinger.claude_svar, 0, 'svar fra Claude'],
+    ['', K.linjer_kode, 0, 'linjer kode'],
+    ['', D.agenter.totalt, 0, 'subagenter'],
+    ['', A.claude_timer, 0, 'timer Claude jobbet'],
+    ['', PR.antall, 0, 'prosjekter'],
+    ['', D.dager.med_meldinger, 0, 'dager med Claude'],
+    ['', D.dager.lengste_rekke, 0, 'dager på rad']
+  ];
+  $('#sum').innerHTML = S.map(function(s, i){ return '<div class="' + s[0] + '" style="--i:' + i + '"><b><span data-count="' + s[1] + '" data-dec="' + s[2] + '" data-dur="2000">' + fmt(s[1], s[2]) + '</span></b><span>' + s[3] + '</span></div>'; }).join('');
+})();
+
+/* =========================================================
+   navigasjon
+   ========================================================= */
+var stage = $('#stage'), cards = $$('.card'), N = cards.length, cur = -1, bgZ = 1;
+var bgs = cards.map(function(c){ var d = document.createElement('div'); d.className = 'bg bg-' + c.dataset.bg; $('#bgs').appendChild(d); return d; });
+$('#progress').innerHTML = cards.map(function(c, i){ return '<button class="seg" type="button" data-i="' + i + '" aria-label="Gå til kort ' + (i + 1) + ': ' + c.getAttribute('aria-label') + '"><b></b></button>'; }).join('');
+var segs = $$('.seg');
+var hooks = { dogn: function(){ return tween(clock.dur, clock.draw, 300); } };
+var tweenTok = 0;
+function tween(dur, fn, delay){
+  var tok = ++tweenTok;
+  if (RM){ fn(1); return; }
+  fn(0);
+  var t0 = performance.now() + (delay || 0);
+  function step(now){ if (tok !== tweenTok) return; var p = clamp((now - t0) / dur, 0, 1); fn(p); if (p < 1) requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+}
+var countTok = 0;
+function runCounts(card){
+  var els = $$('[data-count]', card).filter(function(el){ return el.offsetParent !== null; }), tok = ++countTok;
+  els.forEach(function(el){ el._t = parseFloat(el.dataset.count); el._dec = +(el.dataset.dec || 0); el._dur = +(el.dataset.dur || 1500); el._delay = +(el.dataset.delay || 0); el.textContent = fmt(RM ? el._t : 0, el._dec); });
+  if (RM) return;
+  var t0 = performance.now();
+  function step(now){
+    if (tok !== countTok) return;
+    var done = true;
+    els.forEach(function(el){ var t = clamp((now - t0 - el._delay) / el._dur, 0, 1), e = 1 - Math.pow(1 - t, 4), v = el._t * e; el.textContent = t >= 1 ? fmt(el._t, el._dec) : fmt(el._dec ? v : Math.floor(v), el._dec); if (t < 1) done = false; });
+    if (!done) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function go(i, ox, oy){
+  i = clamp(i, 0, N - 1);
+  if (i === cur) return;
+  var prevI = cur;
+  if (prevI > -1){ cards[prevI].classList.remove('active'); cards[prevI].setAttribute('aria-hidden', 'true'); }
+  cur = i;
+  var c = cards[i];
+  c.removeAttribute('aria-hidden');
+  void c.offsetWidth;
+  c.classList.add('active');
+  var bg = bgs[i];
+  bg.classList.remove('show');
+  bg.style.setProperty('--x', (ox == null ? 50 : ox) + '%');
+  bg.style.setProperty('--y', (oy == null ? 50 : oy) + '%');
+  bg.style.zIndex = ++bgZ;
+  if (prevI < 0) bg.style.transition = 'none';
+  void bg.offsetWidth;
+  bg.classList.add('show');
+  if (prevI < 0) requestAnimationFrame(function(){ bg.style.transition = ''; });
+  stage.classList.toggle('tone-ink', c.dataset.tone === 'ink');
+  segs.forEach(function(s, j){ s.classList.toggle('done', j < i); s.classList.toggle('cur', j === i); if (j === i) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current'); });
+  $('#counter').textContent = (i + 1) + ' / ' + N;
+  var amb = (c.dataset.amb || '').split(',');
+  document.documentElement.style.setProperty('--amb1', amb[0] || '#3B0D6B');
+  document.documentElement.style.setProperty('--amb2', amb[1] || '#FF2E7E');
+  $('#btnPrev').disabled = i === 0; $('#btnNext').disabled = i === N - 1;
+  runCounts(c);
+  tweenTok++;
+  if (hooks[c.dataset.bg]) hooks[c.dataset.bg]();
+  window.__yirGL = c.dataset.gl || null;
+  document.dispatchEvent(new CustomEvent('yir:card', {detail: {gl: c.dataset.gl || null, index: i}}));
+  $('#live').textContent = 'Kort ' + (i + 1) + ' av ' + N + ': ' + c.getAttribute('aria-label');
+  try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+}
+function sheetOpen(){ return !$('#shotSheet').hidden; }
+function next(ox, oy){
+  if (sheetOpen()) return;
+  var c = cards[cur];
+  if (cur >= N - 1){ var b = $('#again'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); return; }
+  go(cur + 1, ox, oy);
+}
+function prev(ox, oy){ if (sheetOpen()) return; if (cur > 0) go(cur - 1, ox, oy); }
+
+var down = null;
+stage.addEventListener('pointerdown', function(e){
+  if (e.button > 0) return;
+  if (e.target.closest('button, a, input, .sheet')){ down = null; return; }
+  down = {x: e.clientX, y: e.clientY};
+});
+stage.addEventListener('pointerup', function(e){
+  if (!down) return;
+  var dx = e.clientX - down.x, dy = e.clientY - down.y, r = stage.getBoundingClientRect();
+  var ox = (e.clientX - r.left) / r.width * 100, oy = (e.clientY - r.top) / r.height * 100;
+  down = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2){ if (dx < 0) next(ox, oy); else prev(ox, oy); }
+  else if (Math.hypot(dx, dy) < 14){ if (ox < 30) prev(ox, oy); else next(ox, oy); }
+});
+stage.addEventListener('pointercancel', function(){ down = null; });
+stage.addEventListener('contextmenu', function(e){ if (e.pointerType !== 'mouse' && !e.target.closest('img')) e.preventDefault(); });
+window.addEventListener('keydown', function(e){
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var k = e.key, tgt = e.target && e.target.closest ? e.target : null;
+  if (sheetOpen()){ if (k === 'Escape'){ e.preventDefault(); closeSheets(); } return; }
+  if (tgt && tgt.closest('input')) return;
+  if (tgt && tgt.closest('button, textarea, a') && (k === ' ' || k === 'Enter')) return;
+  if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !e.shiftKey)){ e.preventDefault(); next(100, 50); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || (k === ' ' && e.shiftKey)){ e.preventDefault(); prev(0, 50); }
+  else if (k === 'Home'){ e.preventDefault(); go(0, 50, 50); }
+  else if (k === 'End'){ e.preventDefault(); go(N - 1, 50, 50); }
+});
+function btnPos(b){ var r = stage.getBoundingClientRect(), q = b.getBoundingClientRect(); return [((q.left + q.width / 2) - r.left) / r.width * 100, ((q.top + q.height / 2) - r.top) / r.height * 100]; }
+segs.forEach(function(s){ s.addEventListener('click', function(e){ var p = btnPos(s); go(+s.dataset.i, p[0], p[1]); if (e.detail) s.blur(); }); });
+
+/* ---- ark ---- */
+var lastFocus = null;
+function openSheet(id, focusSel){ lastFocus = document.activeElement; $(id).hidden = false; var f = $(focusSel); if (f) f.focus({preventScroll: true}); }
+function closeSheets(){ $('#shotSheet').hidden = true; (lastFocus && lastFocus.focus ? lastFocus : stage).focus({preventScroll: true}); }
+$('#shotClose').addEventListener('click', closeSheets);
+$$('.sheet').forEach(function(s){ s.addEventListener('click', function(e){ if (e.target === s) closeSheets(); }); });
+// I en artefakt lagres filer via artefaktens egen nedlasting. Finnes den ikke, kopierer knappene i stedet.
+var DL = null, shotBlob = null, shotName = 'claude-aret-2026.png';
+var TXT_HINT = $('#shotHint').textContent;
+function knapper(){
+  var kopier = EMBED && !DL;
+  $('#shotDl').textContent = kopier ? 'Kopier bildet' : 'Last ned';
+  $('#shotHint').textContent = kopier ? 'Høyreklikk eller trykk og hold på bildet for å lagre det.' : TXT_HINT;
+}
+if (EMBED){
+  knapper();
+  var hentDL = function(){
+    try {
+      if (!window.claude || typeof window.claude.use !== 'function') return false;
+      window.claude.use('downloads').then(function(d){ DL = d || null; knapper(); }, function(){});
+      return true;
+    } catch (e) { return true; }
+  };
+  if (!hentDL()) window.addEventListener('load', hentDL);
+}
+function lagre(navn, data, ok, ellers){
+  DL.save({filename: navn, data: data}).then(ok, function(err){
+    var c = err && err.code;
+    if (c === 'declined' || c === 'rate_limited') return;
+    ellers();
+  });
+}
+function kopierBilde(){
+  var hint = $('#shotHint'), nei = function(){ hint.textContent = 'Kopiering er ikke tillatt her. Høyreklikk eller trykk og hold på bildet for å lagre det.'; };
+  try {
+    if (!shotBlob || !window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) return nei();
+    navigator.clipboard.write([new ClipboardItem({'image/png': shotBlob})]).then(function(){ hint.textContent = 'Bildet er kopiert. Lim det inn der du vil dele det.'; }, nei);
+  } catch (err) { nei(); }
+}
+$('#shotDl').addEventListener('click', function(e){
+  if (!EMBED) return;
+  e.preventDefault();
+  if (DL && shotBlob) lagre(shotName, shotBlob, function(){ $('#shotHint').textContent = 'Bildet er lagret.'; }, function(){ DL = null; knapper(); kopierBilde(); });
+  else kopierBilde();
+});
+$('#again').addEventListener('click', function(e){ var p = btnPos(this); go(0, p[0], p[1]); if (e.detail) this.blur(); stage.focus({preventScroll: true}); });
+$('#btnPrev').addEventListener('click', function(e){ prev(0, 50); if (e.detail) this.blur(); });
+$('#btnNext').addEventListener('click', function(e){ next(100, 50); if (e.detail) this.blur(); });
+
+/* =========================================================
+   delingskort i 9:16
+   ========================================================= */
+var jeg = navn ? navn : 'Mitt Claude-år';
+var SHARE = {
+  intro: function(){ return {big: '2026', l: 'Året med Claude, i tall.', s: periodeTxt}; },
+  tokens: function(){ return {big: fmt(TB.v, TB.d) + (TB.short ? ' ' + TB.short : ''), l: 'tokens gikk gjennom Claude.', s: 'Claude skrev ' + words(D.tokens.skrevet) + ' av dem.'}; },
+  duell: function(){ return {big: fmt(ratio, ratio < 10 ? 1 : 0), l: 'svar fra Claude for hver melding jeg skrev.', s: fmt(D.meldinger.du) + ' meldinger fra meg. ' + fmt(D.meldinger.claude_svar) + ' svar fra Claude.'}; },
+  kode: function(){ return {big: fmt(K.linjer_kode), l: 'linjer kode skrevet eller endret av Claude.', s: fmt(K.git_commits) + ' commits i ' + fmt(K.git_repoer) + ' repoer.'}; },
+  agenter: function(){ return {big: fmt(D.agenter.totalt), l: 'subagenter satt i arbeid.', s: D.agenter.maks_samtidige_agenter > 1 ? 'Opptil ' + fmt(D.agenter.maks_samtidige_agenter) + ' var i gang på en gang.' : ''}; },
+  modeller: function(){ var M = D.modeller.andel; return {big: fmt(M[0][1]) + ' %', l: 'av svarene kom fra ' + M[0][0] + '.', s: fmt(D.modeller.antall) + ' modeller i alt.'}; },
+  dogn: function(){ return {big: 'kl. ' + hh(duTop), l: 'var jeg mest aktiv. Claude kl. ' + hh(clTop) + '.', s: $('#dognNatt').textContent.replace('du', 'jeg')}; },
+  stilling: function(){ return {big: fmt(A.claude_timer) + ' t', l: 'jobbet Claude for meg.', s: fmt(A.andel_av_full_stilling) + ' % av en full stilling.'}; },
+  dager: function(){ return {big: fmt(D.dager.med_meldinger) + ' av ' + fmt(P.dager), l: 'dager med Claude.', s: 'Lengste rekke: ' + fmt(D.dager.lengste_rekke) + ' dager på rad.'}; },
+  prosj: function(){ var t = PR.navngitte[0]; return {big: fmt(PR.antall), l: 'prosjekter med Claude.', s: t ? 'Mest tokens: ' + t.navn + '.' : ''}; },
+  sky: function(){ var it = PR.navngitte.slice().sort(function(a, b){ return b.chatter - a.chatter; })[0]; var tot = PR.chatter || 0; return {big: it ? it.navn : '', l: 'var prosjektet med flest chatter.', s: it ? fmt(it.chatter) + ' chatter' + (tot ? ', ' + fmt(Math.round(100 * it.chatter / tot)) + ' % av alle.' : '.') : '', small: true, crop: [.22, .66]}; },
+  romaner: function(){ var R = F.roman_ord || 90000, rc = F.ord_claude / R, rd = F.ord_du / R; return {big: fmt(rc, rc < 10 ? 1 : 0) + ' ' + $('#romW').textContent, l: 'så mye skrev Claude i svarene til meg.', s: 'Selv skrev jeg ' + fmt(rd, rd < 10 ? 1 : 0) + '.', draw: drawBooks, crop: [.22, .78]}; },
+  hoflig: function(){ return {big: fmt(F.beklager) + ' ganger', l: 'ba Claude om unnskyldning.', s: 'Jeg sa takk ' + fmt(F.takk) + ' ganger. Claude sa «helt rett» ' + fmt(F.helt_rett) + ' ganger.', crop: [.22, .76]}; },
+  nettet: function(){ return {big: fmt(F.nettsider), l: 'nettsider leste Claude for meg.', s: fmt(F.websok) + ' søk på nettet.', crop: [.24, .74]}; },
+  slutt: function(){ return {big: fmt(TB.v, TB.d) + (TB.short ? ' ' + TB.short : ''), l: 'tokens. ' + fmt(D.meldinger.du) + ' meldinger. ' + fmt(D.agenter.totalt) + ' subagenter.', s: fmt(A.claude_timer) + ' timer med Claude. Lag din egen på vibelabs.no/plugins/year-in-review-26.'}; }
+};
+function wrap(ctx, text, x, y, maxW, lh, maxLines){
+  var ws = String(text).split(' '), line = '', lines = [];
+  ws.forEach(function(w){ var t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line){ lines.push(line); line = w; } else line = t; });
+  if (line) lines.push(line);
+  lines = lines.slice(0, maxLines || 9);
+  lines.forEach(function(l, i){ ctx.fillText(l, x, y + i * lh); });
+  return y + lines.length * lh;
+}
+// Bokhyllen fra småfakta, tegnet i delebildet.
+function drawBooks(g, W){
+  if (!BOOKS) return;
+  var X = 90, MW = W - 180, rows = [['CLAUDE', BOOKS.c, 330], ['DU', BOOKS.d, 690]];
+  var sumW = function(a){ return a.reduce(function(s, b){ return s + b.w; }, 0) + Math.max(0, a.length - 1) * .7; };
+  var px = Math.min(17, (MW - 170) / Math.max(sumW(BOOKS.c), sumW(BOOKS.d), 1)), H0 = 250;
+  rows.forEach(function(rw){
+    var x = X + 170, base = rw[2] + H0;
+    g.fillStyle = '#170B2E'; g.font = '500 30px "DM Mono", ui-monospace, monospace'; g.fillText(rw[0], X, base - 22);
+    rw[1].forEach(function(b){
+      var w = b.w * px, h = b.h * H0, y = base - h, light = b.c === '#FFD23F' || b.c === '#FFF4E6';
+      g.fillStyle = b.c; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, [10, 10, 3, 3]); else g.rect(x, y, w, h); g.fill();
+      g.fillStyle = light ? 'rgba(23,11,46,.35)' : 'rgba(255,244,230,.6)'; g.fillRect(x, y + h * .13, w, h * .03); g.fillRect(x, y + h * .8, w, h * .03);
+      x += w + .7 * px;
+    });
+    g.fillStyle = '#170B2E'; g.fillRect(X + 170, base, MW - 170, 12);
+  });
+}
+// Logoen som bilde, til delebildene for første og siste kort.
+var VL_IMG = new Image();
+(function(){
+  var sym = document.getElementById('vl-logo'); if (!sym) return;
+  var vb = sym.getAttribute('viewBox').split(' ');
+  VL_IMG.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + vb[2] + '" height="' + vb[3] + '" viewBox="' + vb.join(' ') + '">' + sym.innerHTML + '</svg>');
+})();
+function makeShot(){
+  var c = cards[cur], key = c.dataset.bg, sh = (SHARE[key] || SHARE.intro)();
+  var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var g = cv.getContext('2d'), sb = (c.dataset.sb || '#3A1070,#06020D').split(','), ink = c.dataset.tone === 'ink';
+  var grad = g.createLinearGradient(0, 0, W * .3, H); grad.addColorStop(0, sb[0]); grad.addColorStop(1, sb[1]); g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  var gl = window.__yirSnap && c.dataset.gl && !document.documentElement.classList.contains('no3d') ? window.__yirSnap() : null;
+  if (gl && gl.width){
+    // sh.crop: hvilken del av kortet (fra–til, andel av høyden) som skal med i bildet.
+    var sw = gl.width, shh = gl.height, scale = W / sw, cr = sh.crop || [0, 1];
+    var sy = cr[0] * shh, sH = Math.min((cr[1] - cr[0]) * shh, (H * .62) / scale);
+    // Bildet skal ikke gå inn i det store tallet: blir det for høyt, krympes det og sentreres.
+    var y0 = sh.crop ? 190 : 80, maxH = 1240 - (sh.small ? 150 : 230) - 50 - y0, dw = W, dh = sH * scale;
+    if (dh > maxH){ dw = W * maxH / dh; dh = maxH; }
+    g.drawImage(gl, 0, sy, sw, sH, (W - dw) / 2, y0, dw, dh);
+  }
+  else if (sh.draw) sh.draw(g, W);
+  else {
+    var cols = ['#FF2E7E', '#FF7A1F', '#FFD23F', '#6C2BFF', '#2EE6F0'];
+    for (var i = 0; i < 5; i++){ g.beginPath(); g.fillStyle = cols[i]; g.globalAlpha = ink ? .9 : .85; g.arc(180 + i * 180, 520 + Math.sin(i * 1.7) * 140, 70 + (i % 3) * 40, 0, Math.PI * 2); g.fill(); }
+    g.globalAlpha = 1;
+  }
+  var fg = ink ? '#170B2E' : '#FFF4E6', acc = ink ? '#E0146A' : '#FFD23F', X = 90, MW = W - 180;
+  g.fillStyle = fg; g.textBaseline = 'alphabetic';
+  g.font = '500 30px "DM Mono", ui-monospace, monospace';
+  g.fillText(('Claude-året 2026 · ' + (c.getAttribute('aria-label') || '')).toUpperCase(), X, 140);
+  var y = 1240;
+  var bigSize = sh.small ? 150 : 230;
+  g.font = '800 ' + bigSize + 'px "Bricolage Grotesque", system-ui, sans-serif';
+  while (g.measureText(sh.big).width > MW && bigSize > 90){ bigSize -= 10; g.font = '800 ' + bigSize + 'px "Bricolage Grotesque", system-ui, sans-serif'; }
+  g.fillStyle = acc; g.fillText(sh.big, X, y); y += 90;
+  g.fillStyle = fg; g.font = '700 64px "Bricolage Grotesque", system-ui, sans-serif';
+  y = wrap(g, sh.l, X, y, MW, 72, 3) + 30;
+  if (sh.s){ g.font = '500 44px "Bricolage Grotesque", system-ui, sans-serif'; g.globalAlpha = .85; y = wrap(g, sh.s, X, y, MW, 56, 3); g.globalAlpha = 1; }
+  g.font = '500 30px "DM Mono", ui-monospace, monospace'; g.globalAlpha = .8;
+  g.fillText((navn ? navn + ' · ' : '') + periodeTxt, X, H - 110);
+  g.globalAlpha = 1;
+  if ((key === 'intro' || key === 'slutt') && VL_IMG.complete && VL_IMG.naturalWidth){
+    var lw = 280, lh = lw * VL_IMG.naturalHeight / VL_IMG.naturalWidth;
+    g.drawImage(VL_IMG, W - X - lw, H - 110 - lh + 2, lw, lh);
+  }
+  return cv;
+}
+$('#shareBtn').addEventListener('click', function(e){
+  if (e.detail) this.blur();
+  var go2 = function(){
+    var cv = makeShot(), key = cards[cur].dataset.bg, name = 'claude-aret-2026-' + key + '.png';
+    cv.toBlob(function(blob){
+      var file = null;
+      try { file = new File([blob], name, {type: 'image/png'}); } catch (err) {}
+      var showSheet = function(){ shotBlob = blob; shotName = name; if (EMBED) knapper(); var url = URL.createObjectURL(blob); $('#shotImg').src = url; $('#shotDl').href = url; $('#shotDl').setAttribute('download', name); openSheet('#shotSheet', '#shotDl'); };
+      if (!EMBED && file && navigator.canShare && navigator.canShare({files: [file]}) && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)){
+        navigator.share({files: [file], title: 'Claude-året 2026'}).catch(function(err){ if (err && err.name !== 'AbortError') showSheet(); });
+      } else showSheet();
+    }, 'image/png');
+  };
+  if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 100px "Bricolage Grotesque"'), document.fonts.load('500 30px "DM Mono"')]).then(go2, go2); else go2();
+});
+
+var start = parseInt((location.hash || '').replace('#', ''), 10);
+go(start >= 1 && start <= N ? start - 1 : 0, 50, 50);
+window.__yirGo = go;
+})();
+</script>
+</body>
+</html>
