@@ -1,6 +1,6 @@
 # Claude-året 2026
 
-Se hvordan du har brukt Claude i år: tokens, kode, subagenter, døgnet og dagene. Du får én side du blar i, bilder av hvert kort og en video i 9:16 som du kan dele. Laget av [Vibelabs](https://vibelabs.no/plugins/year-in-review-26).
+Se hvordan du har brukt Claude i år: tokens, kode, subagenter, døgnet og dagene. Du får én side du blar i, bilder av hvert kort og en video i 9:16 med musikk som du kan dele. Laget av [Vibelabs](https://vibelabs.no/plugins/year-in-review-26).
 
 ## Slik lager du din
 

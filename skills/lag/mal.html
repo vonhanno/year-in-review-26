@@ -82,11 +82,15 @@ ul,ol{list-style:none}
 .stage.tone-ink .seg b::after{background:var(--ink)}
 .counter{position:absolute;z-index:6;left:16px;top:calc(env(safe-area-inset-top,0px) + 30px);font:500 10px/1 var(--f-mono);letter-spacing:.14em;opacity:.6;pointer-events:none}
 .stage.tone-ink .counter{color:var(--ink)}
-.sharebtn{position:absolute;z-index:7;right:12px;top:calc(env(safe-area-inset-top,0px) + 24px);display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:99px;border:1px solid rgba(255,244,230,.35);background:rgba(10,4,24,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--cream);font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:transform .2s var(--ease),background .2s}
+.topbtns{position:absolute;z-index:7;right:12px;top:calc(env(safe-area-inset-top,0px) + 24px);display:flex;gap:8px}
+.sharebtn{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:99px;border:1px solid rgba(255,244,230,.35);background:rgba(10,4,24,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--cream);font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:transform .2s var(--ease),background .2s}
 .sharebtn svg{width:14px;height:14px}
 .sharebtn:hover{transform:scale(1.05);background:rgba(10,4,24,.45)}
 .stage.tone-ink .sharebtn{color:var(--ink);border-color:rgba(23,11,46,.4);background:rgba(255,255,255,.3)}
 .sharebtn:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.lydbtn{width:30px;padding:0;justify-content:center}
+.lydbtn .av,.lydbtn[aria-pressed="false"] .paa{display:none}
+.lydbtn[aria-pressed="false"] .av{display:block}
 
 /* ---------- kort ---------- */
 .cards{position:absolute;inset:0;z-index:3}
@@ -350,7 +354,10 @@ a.try{text-decoration:none}
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="progress" id="progress"></div>
   <div class="counter" id="counter" aria-hidden="true"></div>
+  <div class="topbtns">
+  <button class="sharebtn lydbtn" id="lydBtn" type="button" aria-pressed="false" aria-label="Slå på musikken" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="paa" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="av" d="M16 9l5 6M21 9l-5 6"/></svg></button>
   <button class="sharebtn" id="shareBtn" type="button" aria-label="Del dette kortet som bilde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Del</button>
+  </div>
   <div class="cards" id="cards">
 
     <!-- intro -->
@@ -1806,7 +1813,7 @@ segs.forEach(function(s){ s.addEventListener('click', function(e){ if (REC) retu
 /* ---- ark ---- */
 var lastFocus = null;
 function openSheet(id, focusSel){ lastFocus = document.activeElement; $(id).hidden = false; var f = $(focusSel); if (f) f.focus({preventScroll: true}); }
-function closeSheets(){ $('#shotSheet').hidden = true; (lastFocus && lastFocus.focus ? lastFocus : stage).focus({preventScroll: true}); }
+function closeSheets(){ $('#shotSheet').hidden = true; var v = $('#shotVid'); if (v && !v.hidden) v.pause(); if (window.__yirLyd) window.__yirLyd.demp(false); (lastFocus && lastFocus.focus ? lastFocus : stage).focus({preventScroll: true}); }
 $('#shotClose').addEventListener('click', closeSheets);
 $$('.sheet').forEach(function(s){ s.addEventListener('click', function(e){ if (e.target === s) closeSheets(); }); });
 // I en artefakt lagres filer via artefaktens egen nedlasting. Finnes den ikke, kopierer knappene i stedet.
@@ -1983,12 +1990,145 @@ function visArk(blob, name){
   try { shotFile = new File([blob], name, {type: blob.type}); } catch (err) {}
   var url = URL.createObjectURL(blob), vid = erVideo(), v = $('#shotVid'), im = $('#shotImg');
   im.hidden = vid; v.hidden = !vid;
-  if (vid){ v.src = url; var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); im.removeAttribute('src'); }
+  // Musikken på siden tar pause mens videoen vises, så den ikke kolliderer med lyden i videoen.
+  if (vid){ v.src = url; var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); im.removeAttribute('src'); if (MUS) MUS.demp(true); }
   else { im.src = url; v.pause(); v.removeAttribute('src'); }
   $('#shotTitle').textContent = vid ? 'Videoen din, i 9:16.' : 'Bildet ditt, i 9:16.';
   $('#shotDl').href = url; $('#shotDl').setAttribute('download', name);
   knapper();
   openSheet('#shotSheet', '#shotDl');
+}
+
+/* ---- musikk ----
+   Musikken lages i nettleseren med Web Audio: ingen lydfil og ingen rettigheter.
+   Am – F – C – G, 108 slag i minuttet. Den starter ved første trykk og kan slås av. */
+var MUS = (function(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  var BPM = 108, S16 = 60 / BPM / 4, TAKT = S16 * 16;
+  var AKK = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], BASS = [45, 41, 48, 43];
+  var MEL = [{0: 76, 6: 74, 10: 72}, {0: 72, 6: 69, 12: 72}, {0: 67, 6: 72, 10: 76}, {0: 74, 8: 71, 12: 74}];
+  var M1 = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 1, 2, 3, 2], M2 = [0, 2, 1, 3, 2, 1, 3, 2, 0, 2, 1, 3, 2, 3, 1, 2];
+  var ctx = null, mix, ut, opptak = null, rev, ekko, stoy, timer = null, neste = 0, steg = 0, intro = 4;
+  var paa = true, startet = false, demp = false;
+  try { paa = localStorage.getItem('yir-lyd') !== '0'; } catch (e) {}
+  function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  function bygg(){
+    ctx = new AC();
+    mix = ctx.createGain();
+    var komp = ctx.createDynamicsCompressor(); komp.threshold.value = -16; komp.ratio.value = 3; komp.attack.value = .005; komp.release.value = .2;
+    var master = ctx.createGain(); master.gain.value = .85;
+    // Siste ledd tar toppene, så lyden aldri skurrer.
+    var grense = ctx.createDynamicsCompressor(); grense.threshold.value = -3; grense.knee.value = 0; grense.ratio.value = 20; grense.attack.value = .002; grense.release.value = .1;
+    mix.connect(komp); komp.connect(master); master.connect(grense);
+    ut = ctx.createGain(); ut.gain.value = 0; grense.connect(ut); ut.connect(ctx.destination);
+    if (ctx.createMediaStreamDestination){ opptak = ctx.createMediaStreamDestination(); grense.connect(opptak); }
+    var len = Math.floor(ctx.sampleRate * 2.6), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var ch = 0; ch < 2; ch++){ var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    rev = ctx.createConvolver(); rev.buffer = ir; var rg = ctx.createGain(); rg.gain.value = .3; rev.connect(rg); rg.connect(mix);
+    ekko = ctx.createDelay(1); ekko.delayTime.value = S16 * 3;
+    var ef = ctx.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 2600;
+    var fb = ctx.createGain(); fb.gain.value = .3; var eg = ctx.createGain(); eg.gain.value = .35;
+    ekko.connect(ef); ef.connect(fb); fb.connect(ekko); ef.connect(eg); eg.connect(mix);
+    stoy = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); var sd = stoy.getChannelData(0); for (var j = 0; j < sd.length; j++) sd[j] = Math.random() * 2 - 1;
+  }
+  function osc(type, f, t, slutt, til){ var o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.connect(til); o.start(t); o.stop(slutt); return o; }
+  function pad(t, A, lys){
+    var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .7;
+    f.frequency.setValueAtTime(450, t); f.frequency.linearRampToValueAtTime(400 + 1400 * lys, t + TAKT * .6);
+    var g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .5); g.gain.setValueAtTime(.05, t + TAKT - .2); g.gain.exponentialRampToValueAtTime(.0001, t + TAKT + 1.2);
+    f.connect(g); g.connect(mix); g.connect(rev);
+    A.forEach(function(n){ [-7, 7].forEach(function(det){ osc('sawtooth', hz(n), t, t + TAKT + 1.3, f).detune.value = det; }); });
+  }
+  function bass(t, n){
+    var g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.2, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + S16 * 1.8);
+    g.connect(mix); osc('triangle', hz(n), t, t + S16 * 2, g); osc('sine', hz(n - 12), t, t + S16 * 2, g);
+  }
+  function kick(t){
+    var g = ctx.createGain(); g.gain.setValueAtTime(.85, t); g.gain.exponentialRampToValueAtTime(.001, t + .42); g.connect(mix);
+    var o = osc('sine', 140, t, t + .45, g); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .12);
+  }
+  function stoyslag(t, type, f, v, len, romklang){
+    var s = ctx.createBufferSource(); s.buffer = stoy;
+    var fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = .9;
+    var g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    s.connect(fl); fl.connect(g); g.connect(mix); if (romklang) g.connect(rev);
+    s.start(t, Math.random() * .5); s.stop(t + len + .02);
+  }
+  function pling(t, n, v, lys){
+    var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 4; f.frequency.setValueAtTime(lys, t); f.frequency.exponentialRampToValueAtTime(300, t + .25);
+    var g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .3);
+    f.connect(g); g.connect(mix); g.connect(ekko); osc('square', hz(n), t, t + .32, f);
+  }
+  function klokke(t, n){
+    var g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.1, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + 1.2);
+    g.connect(mix); g.connect(rev); g.connect(ekko);
+    var g2 = ctx.createGain(); g2.gain.value = .25; g2.connect(g);
+    osc('sine', hz(n), t, t + 1.3, g); osc('sine', hz(n) * 2.01, t, t + 1.3, g2);
+  }
+  // 0: bare flate, 1: takt, 2: alt, 3: pause før neste runde.
+  function niva(b){ if (b < intro) return 0; var x = (b - intro) % 24; return x < 8 ? 1 : x < 16 ? 2 : x < 20 ? 3 : 2; }
+  function spill(st, t){
+    var b = Math.floor(st / 16), s = st % 16, k = b % 4, lv = niva(b), A = AKK[k];
+    if (s === 0) pad(t, A, lv === 0 ? .3 : lv === 3 ? .5 : 1);
+    if (lv === 1 || lv === 2){
+      if (s % 4 === 0) kick(t);
+      if (s % 4 === 2){ stoyslag(t, 'highpass', 7500, .08, .05); bass(t, BASS[k]); }
+      else if (lv === 2 && s % 2 === 1) stoyslag(t, 'highpass', 9000, .025, .03);
+      if (lv === 2 && (s === 4 || s === 12)) stoyslag(t, 'bandpass', 1700, .3, .22, true);
+    }
+    var AR = [A[0] + 12, A[1] + 12, A[2] + 12, A[0] + 24], mo = Math.floor(b / 8) % 2 ? M2 : M1;
+    if (lv > 0 || s % 2 === 0) pling(t, AR[mo[s]], lv === 2 ? .05 : .04, lv === 0 ? 900 : lv === 3 ? 1400 : 2600);
+    if ((lv === 2 || lv === 3) && MEL[k][s]) klokke(t, MEL[k][s]);
+  }
+  function planlegg(){
+    while (neste < ctx.currentTime + .2){ spill(steg, neste); steg++; neste += S16; }
+    timer = setTimeout(planlegg, 40);
+  }
+  function lyd(v, sek){ if (!ut) return; var t = ctx.currentTime; ut.gain.cancelScheduledValues(t); ut.gain.setValueAtTime(ut.gain.value, t); ut.gain.linearRampToValueAtTime(v, t + (sek || .4)); }
+  function hor(){ lyd(paa && !demp ? 1 : 0); }
+  function knapp(){ var b = document.getElementById('lydBtn'); if (!b) return; var p = startet && paa; b.setAttribute('aria-pressed', p ? 'true' : 'false'); b.setAttribute('aria-label', p ? 'Slå av musikken' : 'Slå på musikken'); }
+  function start(){
+    try {
+      if (!ctx) bygg();
+      if (ctx.state === 'suspended') ctx.resume();
+      if (!startet){ startet = true; steg = 0; neste = ctx.currentTime + .08; planlegg(); }
+      hor(); knapp();
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function(){
+    if (!ctx || !startet || REC) return;
+    if (document.hidden) ctx.suspend(); else ctx.resume();
+  });
+  return {
+    start: start,
+    paa: function(){ return paa; },
+    veksle: function(){ if (!startet){ paa = true; start(); } else { paa = !paa; hor(); knapp(); } try { localStorage.setItem('yir-lyd', paa ? '1' : '0'); } catch (e) {} },
+    demp: function(v){ demp = v; hor(); },
+    // Til videoen: et lydspor som går med i opptaket, og musikken forfra når opptaket starter.
+    spor: function(){ start(); if (!opptak) return null; var tr = opptak.stream.getAudioTracks()[0]; return tr ? tr.clone() : null; },
+    forfra: function(introTakter){
+      if (!ctx) return;
+      intro = introTakter; steg = 0; neste = ctx.currentTime + .05;
+      mix.gain.cancelScheduledValues(ctx.currentTime); mix.gain.setValueAtTime(1, ctx.currentTime);
+    },
+    tone: function(sek){ if (!ctx) return; var t = ctx.currentTime; mix.gain.cancelScheduledValues(t); mix.gain.setValueAtTime(mix.gain.value, t); mix.gain.linearRampToValueAtTime(.0001, t + sek); },
+    tilbake: function(){ if (!ctx) return; intro = 4; var t = ctx.currentTime; mix.gain.cancelScheduledValues(t); mix.gain.setValueAtTime(mix.gain.value, t); mix.gain.linearRampToValueAtTime(1, t + 1.5); },
+    takt: TAKT,
+    info: function(){ return {state: ctx && ctx.state, startet: startet, paa: paa, steg: steg}; }
+  };
+})();
+window.__yirLyd = MUS;
+if (MUS){
+  $('#lydBtn').hidden = false;
+  $('#lydBtn').addEventListener('click', function(e){ if (e.detail) this.blur(); MUS.veksle(); });
+  // Musikken starter ved første trykk eller tast, om den ikke er slått av.
+  var forste = function(e){
+    if (e.target && e.target.closest && e.target.closest('#lydBtn')) return;
+    window.removeEventListener('pointerdown', forste, true); window.removeEventListener('keydown', forste, true);
+    if (MUS.paa()) MUS.start();
+  };
+  window.addEventListener('pointerdown', forste, true); window.addEventListener('keydown', forste, true);
 }
 
 /* ---- video ---- */
@@ -1998,18 +2138,42 @@ var VTYPE = (function(){
   for (var i = 0; i < ts.length; i++){ try { if (MediaRecorder.isTypeSupported(ts[i])) return ts[i]; } catch (e) {} }
   return null;
 })();
+// Med lyd: video og lyd i samme fil. Finnes ingen slik type, blir videoen uten lyd.
+var VTYPE_LYD = (function(){
+  if (!VTYPE || !MUS || !window.MediaStreamTrack) return null;
+  var ts = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4', 'video/webm'];
+  for (var i = 0; i < ts.length; i++){ try { if (MediaRecorder.isTypeSupported(ts[i])) return ts[i]; } catch (e) {} }
+  return null;
+})();
 if (!VTYPE) $('#videoBtn').remove();
+// Hvor lenge hvert kort står i videoen: hele takter, så skiftene treffer musikken. Flere ord gir lengre tid.
+function videoTider(){
+  var T = MUS ? MUS.takt : 60 / 108 * 4;
+  return cards.map(function(c, i){
+    var sh = shotFor(i), ord = (sh.big + ' ' + sh.l + ' ' + (sh.s || '')).split(/\s+/).filter(Boolean).length;
+    var takter = i === 0 ? 2 : i === N - 1 ? 4 : ord > 18 ? 4 : 3;
+    return takter * T;
+  });
+}
 function lagVideo(){
   if (REC || !VTYPE) return;
   var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   var g = cv.getContext('2d'), forrige = document.createElement('canvas'); forrige.width = W; forrige.height = H;
-  var stream, rec, biter = [];
-  try { stream = cv.captureStream(30); rec = new MediaRecorder(stream, {mimeType: VTYPE, videoBitsPerSecond: 6000000}); }
-  catch (err) { return; }
-  var tider = cards.map(function(c, i){ return i === 0 ? 3 : i === N - 1 ? 4.5 : 2.4; });
+  var stream, rec, biter = [], type = VTYPE, lydspor = null;
+  try {
+    stream = cv.captureStream(30);
+    if (VTYPE_LYD){ lydspor = MUS.spor(); if (lydspor){ stream.addTrack(lydspor); type = VTYPE_LYD; } }
+    rec = new MediaRecorder(stream, {mimeType: type, videoBitsPerSecond: 4000000, audioBitsPerSecond: 160000});
+  }
+  catch (err) {
+    // Gikk det ikke med lyd, prøv uten.
+    try { if (lydspor){ stream.removeTrack(lydspor); lydspor.stop(); lydspor = null; } type = VTYPE; rec = new MediaRecorder(stream, {mimeType: type, videoBitsPerSecond: 4000000}); }
+    catch (err2) { return; }
+  }
+  var tider = videoTider();
   var total = tider.reduce(function(s, t){ return s + t; }, 0);
-  var i = 0, sh = shotFor(0), t0 = null, start = null, sist = -1;
-  REC = {stopp: false};
+  var i = 0, sh = shotFor(0), t0 = null, start = null, sist = -1, tonet = false;
+  REC = {stopp: false, type: type, lyd: !!lydspor};
   stage.classList.add('recording'); $('#recBar').hidden = false; $('#recTxt').textContent = 'Lager video';
   closeSheets();
   go(0, 50, 50);
@@ -2018,15 +2182,18 @@ function lagVideo(){
     stream.getTracks().forEach(function(t){ t.stop(); });
     var avbrutt = REC && REC.stopp;
     REC = null; stage.classList.remove('recording'); $('#recBar').hidden = true;
+    if (MUS) MUS.tilbake();
     if (avbrutt || !biter.length) return;
-    var type = VTYPE.split(';')[0];
-    visArk(new Blob(biter, {type: type}), 'claude-aret-2026.' + (type === 'video/mp4' ? 'mp4' : 'webm'));
+    var ft = type.split(';')[0];
+    visArk(new Blob(biter, {type: ft}), 'claude-aret-2026.' + (ft === 'video/mp4' ? 'mp4' : 'webm'));
   };
   var bilde = function(now){
     if (!REC) return;
     if (REC.stopp){ rec.stop(); go(N - 1, 50, 50); return; }
-    if (t0 === null){ t0 = start = now; rec.start(1000); }
+    if (t0 === null){ t0 = start = now; rec.start(1000); if (lydspor) MUS.forfra(2); }
     var a = (now - t0) / 1000;
+    // Musikken tones ut de siste to sekundene.
+    if (lydspor && !tonet && i === N - 1 && a >= tider[i] - 2){ tonet = true; MUS.tone(1.9); }
     if (a >= tider[i]){
       if (i === N - 1){ rec.stop(); return; }
       forrige.getContext('2d').drawImage(cv, 0, 0);
